@@ -450,9 +450,12 @@ document.getElementById('pantryClearBtn').addEventListener('click',()=>{box.valu
  laterBtn.addEventListener('click',dismiss);
  const toolsInstallBtn=document.getElementById('installAppFromToolsBtn');
  if(toolsInstallBtn){
-  if(isInstalled())toolsInstallBtn.hidden=true;
+  toolsInstallBtn.hidden=false;
   toolsInstallBtn.addEventListener('click',()=>{
-   if(isInstalled()){toolsInstallBtn.hidden=true;return;}
+   if(isInstalled()){
+    instructions.innerHTML='<strong>My Recipe Book is already installed on this device.</strong><br>You can open it from your home screen.';
+    instructions.hidden=false;
+   }
    if(!dlg.open){if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');}
   });
  }

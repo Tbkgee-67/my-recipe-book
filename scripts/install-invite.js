@@ -6,7 +6,7 @@
  const instructions=document.getElementById('recipeBookInstallInstructions');
  const toolsButton=document.getElementById('installAppFromToolsBtn');
  if(!dialog||!installButton||!laterButton||!instructions)return;
- const DISMISSED_KEY='myRecipeBook_installInviteDismissed_v2';
+ const DISMISSED_KEY='myRecipeBook_installInviteDismissed_v3';
  let deferredPrompt=null,inviteShown=false;
  const isInstalled=()=>{
   try{return window.matchMedia('(display-mode: standalone)').matches||

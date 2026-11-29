@@ -5,6 +5,27 @@
  * Keep this file loaded after app-core.js and app-tools.js as applicable.
  */
 
+/* TEST APP STORAGE ISOLATION — keep this repository separate from the Live app on the same GitHub Pages origin. */
+(()=>{
+ const PREFIX='__mrb_test__::',store=window.localStorage,proto=Storage.prototype;
+ const nativeGet=proto.getItem,nativeSet=proto.setItem,nativeRemove=proto.removeItem,nativeKey=proto.key,nativeClear=proto.clear;
+ if(nativeGet.call(store,PREFIX+'migration_v1')!=='done'){
+  for(let i=0;i<store.length;i++){
+   const key=nativeKey.call(store,i);
+   if(key&&!key.startsWith(PREFIX)){
+    const value=nativeGet.call(store,key);
+    if(value!==null)nativeSet.call(store,PREFIX+key,value);
+   }
+  }
+  nativeSet.call(store,PREFIX+'migration_v1','done');
+ }
+ proto.getItem=function(key){return nativeGet.call(this,PREFIX+String(key))};
+ proto.setItem=function(key,value){return nativeSet.call(this,PREFIX+String(key),value)};
+ proto.removeItem=function(key){return nativeRemove.call(this,PREFIX+String(key))};
+ proto.key=function(index){const key=nativeKey.call(this,index);return key&&key.startsWith(PREFIX)?key.slice(PREFIX.length):null};
+ proto.clear=function(){const keys=[];for(let i=0;i<this.length;i++){const key=nativeKey.call(this,i);if(key&&key.startsWith(PREFIX))keys.push(key)}keys.forEach(key=>nativeRemove.call(this,key))};
+})();
+
 /* ===== original line 1252 (original line 1252) ===== */
 try{window.__MRB_PREVIEW_BACKUP__=JSON.parse(document.getElementById("mrb-preview-backup").textContent)}catch(e){window.__MRB_PREVIEW_BACKUP__=null}
 
@@ -38,7 +59,7 @@ function ensureSectionCategoryDefaults(){try{if(localStorage.getItem(SECTION_CAT
 function markSectionCustomCategory(name){if(!currentSection)return;const all=parse(localStorage.getItem(SECTION_CATS_BY_SECTION_KEY),{});const list=Array.isArray(all[currentSection])?all[currentSection]:[];if(!list.includes(name)){all[currentSection]=[...list,name];try{localStorage.setItem(SECTION_CATS_BY_SECTION_KEY,JSON.stringify(all))}catch(e){}}}
 let recipes=[],cats=[],active='All recipes',detailId=null,photoData='',selectedRecipeCategories=[],pendingPdfImages=[],currentSection=null;
 const parse=(s,f)=>{try{return JSON.parse(s)||f}catch{return f}},id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const AUTO_SAVE_DB='MyRecipeBookFileHandles',AUTO_SAVE_STORE='handles';
+const AUTO_SAVE_DB='MyRecipeBookTestFileHandles',AUTO_SAVE_STORE='handles';
 function openAutoSaveDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(AUTO_SAVE_DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(AUTO_SAVE_STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function storeAutoSaveHandle(handle){const db=await openAutoSaveDB();return new Promise((resolve,reject)=>{const tx=db.transaction(AUTO_SAVE_STORE,'readwrite');tx.objectStore(AUTO_SAVE_STORE).put(handle,'recipeFile');tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
 async function requestPersistentStorage(){try{if(navigator.storage?.persist)await navigator.storage.persist()}catch(e){/* Browser may decline; saved handles still remain in IndexedDB when retained. */}}
@@ -617,7 +638,7 @@ function normalizeRecipeLink(value){let raw=String(value||'').trim();if(!raw)ret
 function norm(r){let c=Array.isArray(r.categories)?r.categories:typeof r.categories==='string'?r.categories.split(','):r.category?[r.category]:[];return{id:String(r.id||id()),section:['Baking','Smoking / Curing','Brewing'].includes(r.section)?r.section:'',title:String(r.title||r.name||'Untitled recipe'),description:String(r.description||''),categories:c.map(x=>String(x).trim()).filter(Boolean),yield:String(r.yield||r.servings||''),times:String(r.times||r.time||''),ingredients:String(r.ingredients||''),directions:String(r.directions||r.instructions||r.method||''),nutrition:String(r.nutrition||''),notes:String(r.notes||''),videoLink:String(r.videoLink||r.videoUrl||r.video||''),websiteLink:String(r.websiteLink||r.websiteUrl||r.sourceUrl||''),favorite:!!(r.favorite||r.isFavorite),photo:typeof r.photo==='string'?r.photo:'',scalable:r.scalable!==false,createdAt:Number(r.createdAt||Date.now()),updatedAt:Number(r.updatedAt||Date.now())}}
 let driveAutoSyncTimer=null,driveSyncBusy=false;
 function scheduleDriveAutoSync(){if(driveSyncBusy||!driveToken||!localStorage.getItem('myRecipeBook_drive_auto_sync_v1'))return;clearTimeout(driveAutoSyncTimer);driveAutoSyncTimer=setTimeout(()=>syncDriveNow(true),1800)}
-const RECIPE_PHOTO_DB='myRecipeBookPhotoStore_v1';
+const RECIPE_PHOTO_DB='myRecipeBookTestPhotoStore_v1';
 function openRecipePhotoDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('This browser does not support picture storage.'));return}/* Open the existing database at its current version; never request a downgrade. */const req=indexedDB.open(RECIPE_PHOTO_DB);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('photos'))db.createObjectStore('photos')};req.onsuccess=()=>{const db=req.result;if(!db.objectStoreNames.contains('photos')){db.close();reject(new Error('The recipe photo database is missing its photos store.'));return}resolve(db)};req.onerror=()=>reject(req.error||new Error('Could not open picture storage.'));req.onblocked=()=>reject(new Error('Picture storage is busy in another app tab. Close other My Recipe Book tabs and try again.'))})}
 async function storeRecipePhoto(recipeId,data){const db=await openRecipePhotoDB();return new Promise((resolve,reject)=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(data,String(recipeId));tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error||new Error('Could not store the picture.'))};tx.onabort=()=>{db.close();reject(tx.error||new Error('Picture storage was interrupted.'))}})}
 async function readRecipePhotos(){
@@ -653,7 +674,7 @@ async function readRecipePhotos(){
 async function readLegacyRecipePhotos(){
  // Earlier builds stored pictures in this database. Keep it as a read-only
  // migration source so an app update cannot make those pictures appear lost.
- const legacyName='MyRecipeBookRecipePhotos';
+ const legacyName='MyRecipeBookTestRecipePhotos';
  try{
   if(typeof indexedDB.databases==='function'){
    const databases=await indexedDB.databases();
@@ -1239,7 +1260,7 @@ function downloadBackup(){
     const url=URL.createObjectURL(makeBackupBlob());
     const a=document.createElement('a');
     a.href=url;
-    a.download='my-recipe-book-backup.json';
+    a.download='my-recipe-book-test-backup.json';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -1254,7 +1275,7 @@ $('chooseBackupBtn').onclick=async()=>{
       say('This browser does not offer a choose-folder picker. Try Share / save backup, or Download recipe backup and move it with My Files.',true);
       return;
     }
-    const handle=await window.showSaveFilePicker({suggestedName:'my-recipe-book-backup.json',types:[{description:'JSON recipe backup',accept:{'application/json':['.json']}}]});
+    const handle=await window.showSaveFilePicker({suggestedName:'my-recipe-book-test-backup.json',types:[{description:'JSON recipe backup',accept:{'application/json':['.json']}}]});
     const writable=await handle.createWritable();
     await writable.write(makeBackupBlob());
     await writable.close();
@@ -1263,7 +1284,7 @@ $('chooseBackupBtn').onclick=async()=>{
 };
 $('shareBackupBtn').onclick=async()=>{
   try {
-    const file=new File([makeBackupBlob()], 'my-recipe-book-backup.json',{type:'application/json'});
+    const file=new File([makeBackupBlob()], 'my-recipe-book-test-backup.json',{type:'application/json'});
     if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
       await navigator.share({title:'My Recipe Book backup',text:'Recipe backup JSON file',files:[file]});
       say('Share menu opened. Choose a destination and confirm the save there.');
@@ -1300,7 +1321,7 @@ async function syncDriveNow(quiet=true){
  driveSyncBusy=true;
  try{
   if(!quiet)driveSay('Syncing with Google Drive…');
-  const found=await driveApi('/files?q='+encodeURIComponent("name='my-recipe-book-backup.json' and trashed=false")+'&spaces=drive&pageSize=10&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime)');
+  const found=await driveApi('/files?q='+encodeURIComponent("name='my-recipe-book-test-backup.json' and trashed=false")+'&spaces=drive&pageSize=10&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime)');
   if(found.files?.length){
    const file=found.files[0];
    const cloud=await driveApi('/files/'+file.id+'?alt=media');
@@ -1335,9 +1356,9 @@ async function syncDriveNow(quiet=true){
 }
 function saveLocalOnly(){try{const compact=recipes.map(r=>{const x={...r};delete x.photo;return x});localStorage.setItem(K,JSON.stringify(compact));localStorage.setItem(CK,JSON.stringify(cats));localStorage.setItem(SK,$('shopText').value)}catch{}}
 async function uploadDriveBackupCore(){
- const existing=await driveApi('/files?q='+encodeURIComponent("name='my-recipe-book-backup.json' and trashed=false")+'&spaces=drive&pageSize=10&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime)');
+ const existing=await driveApi('/files?q='+encodeURIComponent("name='my-recipe-book-test-backup.json' and trashed=false")+'&spaces=drive&pageSize=10&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime)');
  const fileData=JSON.stringify({app:'My Recipe Book',version:2,updated:new Date().toISOString(),categories:cats,deletedRecipeIds:getDeletedRecipeIds(),recipes,cookingHistory:JSON.parse(localStorage.getItem('myRecipeBook_cooking_history_v1')||'[]')},null,2);const boundary='recipebook_'+Date.now();
- const metadata=JSON.stringify({name:'my-recipe-book-backup.json',mimeType:'application/json'});
+ const metadata=JSON.stringify({name:'my-recipe-book-test-backup.json',mimeType:'application/json'});
  let url,method,body;
  if(existing.files?.length){url='https://www.googleapis.com/upload/drive/v3/files/'+existing.files[0].id+'?uploadType=multipart&fields=id,name,modifiedTime';method='PATCH'}else{url='https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime';method='POST'}
  body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+metadata+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+fileData+'\r\n--'+boundary+'--';
@@ -1348,7 +1369,7 @@ async function restoreDriveBackup(){
  try{
   if(!driveToken){driveSay('Tap Connect Google Drive first.',true);return}
   driveSay('Looking for your Drive backup…');
-  const found=await driveApi('/files?q='+encodeURIComponent("name='my-recipe-book-backup.json' and trashed=false")+'&spaces=drive&pageSize=10&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime)');
+  const found=await driveApi('/files?q='+encodeURIComponent("name='my-recipe-book-test-backup.json' and trashed=false")+'&spaces=drive&pageSize=10&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime)');
   if(!found.files?.length){driveSay('No My Recipe Book backup found in your Drive. Save a backup first, or upload your JSON backup to My Drive.',true);return}
   const file=found.files[0];
   if(!confirm('Restore the latest backup from '+new Date(file.modifiedTime).toLocaleString()+'? Existing recipes will be merged; matching recipe IDs will be updated.'))return;

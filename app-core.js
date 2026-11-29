@@ -497,6 +497,20 @@ renderQuickTools();
        appItems.push(updateBlock);
      }
    }
+   // Keep the Install App action in App Tools when the original settings
+   // dropdown is removed and the tools are rebuilt into their three groups.
+   const installButton=document.querySelector('#installAppFromToolsBtn');
+   if(installButton){
+     const installBlock=installButton.parentElement;
+     if(installBlock){
+       installBlock.style.margin='0';
+       installBlock.style.padding='0';
+       installBlock.style.border='0';
+       installButton.style.width='100%';
+       installButton.style.minHeight='44px';
+       appItems.push(installBlock);
+     }
+   }
  }
  const unique=items=>items.filter((el,i,a)=>a.indexOf(el)===i);
  const dryCureButton=document.createElement('button');dryCureButton.type='button';dryCureButton.className='tool-button alt';dryCureButton.textContent='🥩 Dry Cure Calculator';dryCureButton.addEventListener('click',()=>showPage('baking'));smokingItems.unshift(dryCureButton);

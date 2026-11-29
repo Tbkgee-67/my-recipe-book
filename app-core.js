@@ -1285,7 +1285,7 @@ function downloadBackup(){
     const url=URL.createObjectURL(makeBackupBlob());
     const a=document.createElement('a');
     a.href=url;
-    a.download='my-recipe-book-test-backup.json';
+    a.download='my-recipe-book-backup.json';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -1300,7 +1300,7 @@ $('chooseBackupBtn').onclick=async()=>{
       say('This browser does not offer a choose-folder picker. Try Share / save backup, or Download recipe backup and move it with My Files.',true);
       return;
     }
-    const handle=await window.showSaveFilePicker({suggestedName:'my-recipe-book-test-backup.json',types:[{description:'JSON recipe backup',accept:{'application/json':['.json']}}]});
+    const handle=await window.showSaveFilePicker({suggestedName:'my-recipe-book-backup.json',types:[{description:'JSON recipe backup',accept:{'application/json':['.json']}}]});
     const writable=await handle.createWritable();
     await writable.write(makeBackupBlob());
     await writable.close();
@@ -1309,7 +1309,7 @@ $('chooseBackupBtn').onclick=async()=>{
 };
 $('shareBackupBtn').onclick=async()=>{
   try {
-    const file=new File([makeBackupBlob()], 'my-recipe-book-test-backup.json',{type:'application/json'});
+    const file=new File([makeBackupBlob()], 'my-recipe-book-backup.json',{type:'application/json'});
     if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
       await navigator.share({title:'My Recipe Book backup',text:'Recipe backup JSON file',files:[file]});
       say('Share menu opened. Choose a destination and confirm the save there.');
@@ -1346,7 +1346,7 @@ async function syncDriveNow(quiet=true){
  driveSyncBusy=true;
  try{
   if(!quiet)driveSay('Syncing with Google Drive…');
-  const found=await driveApi('/files?q='+encodeURIComponent("name='my-recipe-book-test-backup.json' and trashed=false")+'&spaces=drive&pageSize=10&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime)');
+  const found=await driveApi('/files?q='+encodeURIComponent("name='my-recipe-book-backup.json' and trashed=false")+'&spaces=drive&pageSize=10&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime)');
   if(found.files?.length){
    const file=found.files[0];
    const cloud=await driveApi('/files/'+file.id+'?alt=media');
@@ -1381,9 +1381,9 @@ async function syncDriveNow(quiet=true){
 }
 function saveLocalOnly(){try{const compact=recipes.map(r=>{const x={...r};delete x.photo;return x});localStorage.setItem(K,JSON.stringify(compact));localStorage.setItem(CK,JSON.stringify(cats));localStorage.setItem(SK,$('shopText').value)}catch{}}
 async function uploadDriveBackupCore(){
- const existing=await driveApi('/files?q='+encodeURIComponent("name='my-recipe-book-test-backup.json' and trashed=false")+'&spaces=drive&pageSize=10&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime)');
+ const existing=await driveApi('/files?q='+encodeURIComponent("name='my-recipe-book-backup.json' and trashed=false")+'&spaces=drive&pageSize=10&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime)');
  const fileData=JSON.stringify({app:'My Recipe Book',version:2,updated:new Date().toISOString(),categories:cats,deletedRecipeIds:getDeletedRecipeIds(),recipes,cookingHistory:JSON.parse(localStorage.getItem('myRecipeBook_cooking_history_v1')||'[]')},null,2);const boundary='recipebook_'+Date.now();
- const metadata=JSON.stringify({name:'my-recipe-book-test-backup.json',mimeType:'application/json'});
+ const metadata=JSON.stringify({name:'my-recipe-book-backup.json',mimeType:'application/json'});
  let url,method,body;
  if(existing.files?.length){url='https://www.googleapis.com/upload/drive/v3/files/'+existing.files[0].id+'?uploadType=multipart&fields=id,name,modifiedTime';method='PATCH'}else{url='https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime';method='POST'}
  body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+metadata+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+fileData+'\r\n--'+boundary+'--';
@@ -1394,7 +1394,7 @@ async function restoreDriveBackup(){
  try{
   if(!driveToken){driveSay('Tap Connect Google Drive first.',true);return}
   driveSay('Looking for your Drive backup…');
-  const found=await driveApi('/files?q='+encodeURIComponent("name='my-recipe-book-test-backup.json' and trashed=false")+'&spaces=drive&pageSize=10&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime)');
+  const found=await driveApi('/files?q='+encodeURIComponent("name='my-recipe-book-backup.json' and trashed=false")+'&spaces=drive&pageSize=10&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime)');
   if(!found.files?.length){driveSay('No My Recipe Book backup found in your Drive. Save a backup first, or upload your JSON backup to My Drive.',true);return}
   const file=found.files[0];
   if(!confirm('Restore the latest backup from '+new Date(file.modifiedTime).toLocaleString()+'? Existing recipes will be merged; matching recipe IDs will be updated.'))return;

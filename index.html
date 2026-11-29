@@ -629,6 +629,7 @@
   const notice = document.getElementById("recipeBookUpdateNotice");
   const laterButton = document.getElementById("recipeBookUpdateLater");
   const updateButton = document.getElementById("recipeBookUpdateNow");
+  const updateLaterKey = "myRecipeBook_serviceWorkerUpdateLater_v1";
   let registration = null;
   let reloadOnControllerChange = false;
   const checkButton = document.getElementById("checkForUpdatesBtn");
@@ -640,6 +641,7 @@
         if (checkStatus) checkStatus.textContent = "Update checking is not available yet. Please make sure the app is online and try again.";
         return;
       }
+      try { localStorage.removeItem(updateLaterKey); } catch (error) {}
       checkButton.disabled = true;
       if (checkStatus) checkStatus.textContent = "Checking for updates…";
       try {
@@ -665,7 +667,9 @@
   }
 
   const showUpdateNotice = () => {
-    if (notice && registration && registration.waiting) {
+    let postponed = false;
+    try { postponed = localStorage.getItem(updateLaterKey) === "yes"; } catch (error) {}
+    if (notice && registration && registration.waiting && !postponed) {
       notice.style.display = "block";
     }
   };
@@ -676,6 +680,8 @@
       showUpdateNotice();
 
       registration.addEventListener("updatefound", () => {
+        // A newly discovered worker is a different update; allow its notice.
+        try { localStorage.removeItem(updateLaterKey); } catch (error) {}
         const installing = registration.installing;
         if (!installing) return;
         installing.addEventListener("statechange", () => {
@@ -697,6 +703,7 @@
 
   if (laterButton) {
     laterButton.addEventListener("click", () => {
+      try { localStorage.setItem(updateLaterKey, "yes"); } catch (error) {}
       if (notice) notice.style.display = "none";
     });
   }

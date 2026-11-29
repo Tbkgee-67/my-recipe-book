@@ -1,9 +1,10 @@
 // My Recipe Book - production service worker
-// Release marker: public recipe library opens in-app so Android Back returns to start screen (2026-11-26)
+// Release marker: isolate Test app recipe, photo, and settings storage (2026-11-28)
 // Network-first keeps the installed app current when online, with a cache fallback offline.
 
 const CACHE_PREFIX = "my-recipe-book-cache:";
-const CACHE_NAME = CACHE_PREFIX + new URL(self.registration.scope).pathname;
+const SCOPE_CACHE_PREFIX = CACHE_PREFIX + new URL(self.registration.scope).pathname;
+const CACHE_NAME = SCOPE_CACHE_PREFIX;
 
 self.addEventListener("install", () => {
   // Wait for the app's Update Now button before replacing the active worker.
@@ -20,7 +21,7 @@ self.addEventListener("activate", (event) => {
     const names = await caches.keys();
     await Promise.all(
       names
-        .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
+        .filter((name) => name.startsWith(SCOPE_CACHE_PREFIX) && name !== CACHE_NAME)
         .map((name) => caches.delete(name))
     );
     await self.clients.claim();

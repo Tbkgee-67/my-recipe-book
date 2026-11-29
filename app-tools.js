@@ -404,7 +404,11 @@ document.getElementById('pantryClearBtn').addEventListener('click',()=>{box.valu
  }
  function show(){
   if(shown||isInstalled())return;
-  try{if(localStorage.getItem(DISMISSED_KEY))return;}catch(e){}
+  try{
+   const dismissedAt=Number(localStorage.getItem(DISMISSED_KEY)||0);
+   if(dismissedAt&&Date.now()-dismissedAt<7*24*60*60*1000)return;
+   if(dismissedAt)localStorage.removeItem(DISMISSED_KEY);
+  }catch(e){}
   shown=true;
   if(!dlg.open){if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');}
  }
@@ -440,10 +444,18 @@ document.getElementById('pantryClearBtn').addEventListener('click',()=>{box.valu
   installBtn.textContent='See installation instructions';
  });
  function dismiss(){
-  try{localStorage.setItem(DISMISSED_KEY,'yes')}catch(e){}
+  try{localStorage.setItem(DISMISSED_KEY,String(Date.now()))}catch(e){}
   if(typeof dlg.close==='function'&&dlg.open)dlg.close();else dlg.removeAttribute('open');
  }
  laterBtn.addEventListener('click',dismiss);
+ const toolsInstallBtn=document.getElementById('installAppFromToolsBtn');
+ if(toolsInstallBtn){
+  if(isInstalled())toolsInstallBtn.hidden=true;
+  toolsInstallBtn.addEventListener('click',()=>{
+   if(isInstalled()){toolsInstallBtn.hidden=true;return;}
+   if(!dlg.open){if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');}
+  });
+ }
  dlg.addEventListener('click',event=>{if(event.target===dlg)dismiss()});
  dlg.addEventListener('cancel',dismiss);
  schedule();

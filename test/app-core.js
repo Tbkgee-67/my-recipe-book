@@ -201,44 +201,7 @@ $('sugarNutritionBackBtn').onclick=()=>showPage('tools');
 initSugarNutritionChecker();
 
 $('openDoughCalculatorMenuBtn').onclick=()=>showPage('dough');
-$('openBakersPctBtn').onclick=()=>showPage('bakersPct');
-$('openPrefermentBtn').onclick=()=>showPage('preferment');
-$('openDoughTempBtn').onclick=()=>showPage('doughTemp');
-['bakersPct','preferment','doughTemp'].forEach(k=>{
- const back=$(k==='bakersPct'?'bakersPctBack':k==='preferment'?'prefermentBack':'doughTempBack');
- back.onclick=()=>showPage('tools');
-});
-const num=id=>{const v=parseFloat($(id).value);return Number.isFinite(v)?v:0};
-const fmt=n=>Number.isFinite(n)?(Math.round(n*100)/100).toLocaleString(undefined,{maximumFractionDigits:2}):'—';
-function updateBakersPct(){
- const f=num('bpFlour'), vals=[['Flour',f],['Water',num('bpWater')],['Salt',num('bpSalt')],['Yeast / starter',num('bpYeast')],['Other',num('bpOther')]];
- const total=vals.reduce((a,x)=>a+x[1],0);
- $('bpResults').innerHTML=f>0?`<p><strong>Total dough weight: ${fmt(total)} g</strong></p><ul>${vals.map(([n,v])=>`<li>${n}: ${fmt(v)} g — ${fmt(v/f*100)}%</li>`).join('')}</ul>`:'Enter a flour weight greater than zero.';
-}
-['bpFlour','bpWater','bpSalt','bpYeast','bpOther'].forEach(id=>$(id).addEventListener('input',updateBakersPct));
-$('bpReset').onclick=()=>{[['bpFlour',500],['bpWater',350],['bpSalt',10],['bpYeast',5],['bpOther',0]].forEach(([i,v])=>$(i).value=v);updateBakersPct()};updateBakersPct();
-
-function updatePreferment(){
- const f=num('pfTotalFlour'),p=num('pfPct'),h=num('pfHydration'),th=num('pfTotalHydration');
- const pf=f*p/100, pw=pf*h/100, totalWater=f*th/100, finalFlour=f-pf, finalWater=totalWater-pw;
- $('pfResults').innerHTML=f>0&&p>=0&&p<=100&&finalWater>=0?`<h3>Preferment</h3><p>Flour: <strong>${fmt(pf)} g</strong><br>Water: <strong>${fmt(pw)} g</strong></p><h3>Final dough additions</h3><p>Remaining flour: <strong>${fmt(finalFlour)} g</strong><br>Remaining water: <strong>${fmt(finalWater)} g</strong></p><p>Total recipe water: ${fmt(totalWater)} g (${fmt(th)}% hydration)</p>`:'Check your values. Preferment flour must be 0–100% and preferment water cannot exceed the recipe water.';
-}
-['pfTotalFlour','pfPct','pfHydration','pfTotalHydration'].forEach(id=>$(id).addEventListener('input',updatePreferment));
-$('pfReset').onclick=()=>{[['pfTotalFlour',500],['pfPct',30],['pfHydration',100],['pfTotalHydration',75]].forEach(([i,v])=>$(i).value=v);updatePreferment()};updatePreferment();
-
-
-function updateDoughTemp(){
- const unit=$('dtUnit').value, raw=[num('dtTarget'),num('dtRoom'),num('dtFlour'),num('dtPreferment'),num('dtFriction')];
- // Convert absolute temperatures to Celsius; friction is a temperature difference.
- const vals=unit==='F'?[...raw.slice(0,4).map(v=>(v-32)*5/9),raw[4]*5/9]:raw;
- const [target,room,flour,pref,friction]=vals;
- const waterC=target*4-room-flour-pref-friction, waterF=waterC*9/5+32;
- $('dtResults').innerHTML=`<h3>Required water temperature</h3><p style="font-size:1.6rem;font-weight:800;color:var(--g)">${fmt(waterC)} °C / ${fmt(waterF)} °F</p><p class="help">Calculation in Celsius: (${fmt(target)} × 4) − ${fmt(room)} − ${fmt(flour)} − ${fmt(pref)} − ${fmt(friction)}</p>`;
-}
-function updateDoughTempLabels(){const u=$('dtUnit').value;[['dtTargetLabel','Desired dough temperature'],['dtRoomLabel','Room temperature'],['dtFlourLabel','Flour temperature'],['dtPrefermentLabel','Preferment temperature'],['dtFrictionLabel','Friction factor']].forEach(([id,label])=>$(id).textContent=`${label} (${u==='C'?'°C':'°F'})`);updateDoughTemp()}
-['dtTarget','dtRoom','dtFlour','dtPreferment','dtFriction'].forEach(id=>$(id).addEventListener('input',updateDoughTemp));
-$('dtUnit').addEventListener('change',updateDoughTempLabels);
-$('dtReset').onclick=()=>{$('dtUnit').value='C';[['dtTarget',24],['dtRoom',22],['dtFlour',22],['dtPreferment',22],['dtFriction',6]].forEach(([i,v])=>$(i).value=v);updateDoughTempLabels()};updateDoughTempLabels();
+updateDoughTempLabels();
 
 
 $('calorieBackBtn').onclick=()=>showPage('tools');
@@ -250,8 +213,6 @@ $('openMeasurementMenuBtn').onclick=()=>showPage('measurement');
 $('measurementBackBtn').onclick=()=>showPage('tools');
 $('openSubstitutesMenuBtn').onclick=()=>{showPage('substitutes');$('substituteSearch').focus()};
 $('substitutesBackBtn').onclick=()=>showPage('tools');
-$('openPantryMenuBtn').onclick=()=>{showPage('pantry');$('pantryIngredients').focus()};
-$('pantryBackBtn').onclick=()=>showPage('tools');
 if($('openStarterMenuBtn'))$('openStarterMenuBtn').onclick=()=>showPage('starter');
 $('starterBackBtn').onclick=()=>showPage('tools');
 $('timerBackBtn').onclick=()=>showPage('tools');
@@ -264,10 +225,7 @@ const QUICK_TOOL_ITEMS=[
  {id:'drycure',label:'🥩 Dry Cure Calculator',page:'baking',group:'Smoking / Curing Tools'},
  {id:'hydration',label:'💧 Sourdough Hydration Calculator',page:'hydration',group:'Baking Tools'},
  {id:'dough',label:'🍞 Dough Calculator',page:'dough',group:'Baking Tools'},
- {id:'bakersPct',label:'⚖️ Baker’s Percentage Calculator',page:'bakersPct',group:'Baking Tools'},
- {id:'preferment',label:'🥣 Preferment Calculator',page:'preferment',group:'Baking Tools'},
- {id:'doughTemp',label:'🌡️ Dough Temperature Calculator',page:'doughTemp',group:'Baking Tools'},
- {id:'starter',label:'🌾 Sourdough Starter Tracker',page:'starter',group:'Baking Tools'},
+    {id:'starter',label:'🌾 Sourdough Starter Tracker',page:'starter',group:'Baking Tools'},
  {id:'timer',label:'⏱️ Baking Timer',page:'timer',group:'Baking Tools'},
  {id:'calendar',label:'📅 Recipe Calendar & Daily Tasks',page:'calendar',group:'Baking Tools'},
  {id:'calorie',label:'🥗 Calorie Calculator',page:'calorie',group:'Baking Tools'},
@@ -284,13 +242,12 @@ const QUICK_TOOL_ITEMS=[
  {id:'autosave',label:'💾 Automatic Save / Backup',page:'action',group:'App Tools'},
  {id:'measure',label:'📏 Measurement Converter',page:'measurement',group:'Baking Tools'},
  {id:'substitutes',label:'🔄 Ingredient Substitutes',page:'substitutes',group:'Baking Tools'},
- {id:'pantry',label:'🥕 Pantry / What’s-in-My-Fridge',page:'pantry',group:'Baking Tools'},
- {id:'shopping',label:'🛒 Shopping List',page:'shopping',group:'Baking Tools'},
+  {id:'shopping',label:'🛒 Shopping List',page:'shopping',group:'Baking Tools'},
  {id:'inventory',label:'🥕 Pantry Inventory',page:'inventory',group:'Baking Tools'}
 ];
 const QUICK_TOOLS_DOUGH_DEFAULT_MIGRATION='myRecipeBook_quick_tools_dough_default_v1';
 const QUICK_TOOLS_SUGAR_MIGRATION='myRecipeBook_quick_tools_sugar_v1';
-function getQuickToolSelection(){try{const raw=localStorage.getItem(QUICK_TOOLS_KEY);let v=raw?JSON.parse(raw):null;if(!Array.isArray(v))v=['drycure','starter','hydration','dough'];if(localStorage.getItem(QUICK_TOOLS_DOUGH_DEFAULT_MIGRATION)!=='done'){if(!v.includes('dough'))v.push('dough');localStorage.setItem(QUICK_TOOLS_KEY,JSON.stringify(v));localStorage.setItem(QUICK_TOOLS_DOUGH_DEFAULT_MIGRATION,'done');}if(localStorage.getItem(QUICK_TOOLS_SUGAR_MIGRATION)!=='done'){if(!v.includes('sugarNutrition'))v.push('sugarNutrition');localStorage.setItem(QUICK_TOOLS_KEY,JSON.stringify(v));localStorage.setItem(QUICK_TOOLS_SUGAR_MIGRATION,'done');}v=v.filter(id=>id!=='preservation'&&id!=='family');localStorage.setItem(QUICK_TOOLS_KEY,JSON.stringify(v));return v;}catch{return ['drycure','starter','hydration','dough','sugarNutrition'];}}
+function getQuickToolSelection(){try{const raw=localStorage.getItem(QUICK_TOOLS_KEY);let v=raw?JSON.parse(raw):null;if(!Array.isArray(v))v=['drycure','starter','hydration','dough'];if(localStorage.getItem(QUICK_TOOLS_DOUGH_DEFAULT_MIGRATION)!=='done'){if(!v.includes('dough'))v.push('dough');localStorage.setItem(QUICK_TOOLS_KEY,JSON.stringify(v));localStorage.setItem(QUICK_TOOLS_DOUGH_DEFAULT_MIGRATION,'done');}if(localStorage.getItem(QUICK_TOOLS_SUGAR_MIGRATION)!=='done'){if(!v.includes('sugarNutrition'))v.push('sugarNutrition');localStorage.setItem(QUICK_TOOLS_KEY,JSON.stringify(v));localStorage.setItem(QUICK_TOOLS_SUGAR_MIGRATION,'done');}localStorage.setItem(QUICK_TOOLS_KEY,JSON.stringify(v));return v;}catch{return ['drycure','starter','hydration','dough','sugarNutrition'];}}
 function saveQuickToolSelection(ids){try{localStorage.setItem(QUICK_TOOLS_KEY,JSON.stringify(ids));localStorage.setItem(QUICK_TOOLS_DOUGH_DEFAULT_MIGRATION,'done');}catch{}}
 function openQuickTool(id){const item=QUICK_TOOL_ITEMS.find(x=>x.id===id);if(!item)return;const menu=$('quickToolsDropdown');if(menu)menu.open=false;quickToolMode=true;if(id==='calendar'){calendarRecipeOptions();if(!$('calendarStart').value)$('calendarStart').value=calendarDateKey(new Date());showPage('calendar');renderCalendar();return;}if(item.page==='action'){showPage('recipes');if(id==='backup')$('backupBtn').click();else if(id==='pin')$('pinSettingsBtn').click();else if(id==='addrecipe')$('addBtn').click();else if(id==='import')$('importBtn').click();else if(id==='autosave')$('autoSaveLocationBtn').click();return;}showPage(item.page);}
 // Pointer-based drag sorting works with mouse, touchscreen and stylus.
@@ -1291,7 +1248,7 @@ $('inventoryBackBtn').onclick=()=>showPage('tools');
 $('invAddBtn').onclick=()=>{const name=$('invName').value.trim(),qty=Number($('invQty').value),unit=$('invUnit').value.trim(),location=$('invLocation').value,expiry=$('invExpiry').value;if(!name||$('invQty').value===''||!Number.isFinite(qty)||qty<0){say('Enter an ingredient and a valid quantity.',true);return;}inventoryItems.push({id:id(),name,qty,unit,location,expiry});if(writeLocalArray(INVENTORY_KEY,inventoryItems)){['invName','invQty','invUnit','invExpiry'].forEach(k=>$(k).value='');renderInventory();}};
 $('invSearch').oninput=renderInventory;
 $('inventoryList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const itemId=b.dataset.invUse||b.dataset.invEdit||b.dataset.invDel,x=inventoryItems.find(v=>v.id===itemId);if(!x)return;if(b.dataset.invDel!==undefined){if(confirm('Delete '+x.name+' from inventory?')){inventoryItems=inventoryItems.filter(v=>v.id!==itemId);writeLocalArray(INVENTORY_KEY,inventoryItems);renderInventory();}}else if(b.dataset.invEdit!==undefined){const name=prompt('Ingredient name:',x.name);if(name===null)return;const qty=prompt('Quantity:',x.qty);if(qty===null)return;const unit=prompt('Unit:',x.unit||'');if(unit===null)return;const location=prompt('Storage location (Pantry, Refrigerator or Freezer):',x.location);if(location===null)return;const expiry=prompt('Expiry date (YYYY-MM-DD), or leave blank:',x.expiry||'');if(expiry===null)return;const n=Number(qty),loc=['pantry','refrigerator','freezer'].find(v=>v===location.trim().toLowerCase());if(!name.trim()||!Number.isFinite(n)||n<0||!loc){say('Please enter a valid name, quantity and storage location.',true);return;}Object.assign(x,{name:name.trim(),qty:n,unit:unit.trim(),location:loc[0].toUpperCase()+loc.slice(1),expiry:expiry.trim()});writeLocalArray(INVENTORY_KEY,inventoryItems);renderInventory();}else{const used=prompt('How much '+x.name+' did you use? (same unit: '+(x.unit||'unit')+')','1');if(used===null)return;const n=Number(used);if(!Number.isFinite(n)||n<0||n>Number(x.qty)){say('Enter an amount from zero up to the available quantity.',true);return;}x.qty=Number(x.qty)-n;writeLocalArray(INVENTORY_KEY,inventoryItems);renderInventory();}};
-$('invUseInFinderBtn').onclick=()=>{const names=inventoryItems.filter(x=>Number(x.qty)>0).map(x=>x.name);if(!names.length){say('There are no ingredients with a quantity above zero.',true);return;}$('pantryIngredients').value=[...new Set(names)].join(', ');showPage('pantry');$('pantryFindBtn').click();};
+
 
 
 })();

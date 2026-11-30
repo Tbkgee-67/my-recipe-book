@@ -734,6 +734,17 @@
   new MutationObserver(removeLightSwitch).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
+<script id="mrb-cooking-history-route-fallback">
+(function(){
+  function openCookingHistoryFromHash(){
+    if(location.hash!=="#cookingHistoryDlg") return;
+    const dlg=document.getElementById("cookingHistoryDlg");
+    if(dlg && !dlg.open && typeof dlg.showModal==="function") dlg.showModal();
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",openCookingHistoryFromHash,{once:true});
+  else openCookingHistoryFromHash();
+})();
+</script>
 </body></html>
 
 

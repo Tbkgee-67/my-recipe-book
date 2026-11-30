@@ -1920,6 +1920,14 @@ body[data-mrb-theme="dark"] .section-choice-desc{color:#d4c7b5}
 
 
 <script defer>
+// Early, delegated section navigation: survives errors in later optional setup.
+document.addEventListener('click',function(event){
+ const sectionButton=event.target.closest('[data-mrb-section]');
+ if(sectionButton){event.preventDefault();try{chooseMRBSection(sectionButton.dataset.mrbSection)}catch(error){console.error('Section navigation failed:',error);const status=document.getElementById('status');if(status)status.textContent='Could not open section: '+(error.message||error);}}
+ const switchButton=event.target.closest('#switchSectionBtn');
+ if(switchButton){event.preventDefault();try{showMRBSectionChooser()}catch(error){console.error('Section chooser failed:',error);}}
+},true);
+
 /* app-core.js
  * Extracted from Keep-working-index.html.
  * Original inline script order is preserved within this file.
@@ -2111,7 +2119,7 @@ $('saveCategoryManager').onclick=()=>{const section=currentSection||'Baking';con
 $('cancelCategoryManager').onclick=$('categoryManagerBackBtn').onclick=()=>showPage('tools');
 $('openCategoryManagerBtn').onclick=startCategoryManager;
 
-$('toolsGearBtn').onclick=()=>showPage($('recipesPage').classList.contains('hidden')?'recipes':'tools');$('switchSectionBtn').onclick=showMRBSectionChooser;document.querySelectorAll('[data-mrb-section]').forEach(btn=>btn.addEventListener('click',()=>chooseMRBSection(btn.dataset.mrbSection)));
+$('toolsGearBtn').onclick=()=>showPage($('recipesPage').classList.contains('hidden')?'recipes':'tools');
 $('appToolsBackBtn').onclick=()=>showPage('recipes');
 $('quickStarterBtn').onclick=()=>showPage('starter');
 

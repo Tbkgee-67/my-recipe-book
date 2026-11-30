@@ -274,8 +274,6 @@ document.getElementById('pantryClearBtn').addEventListener('click',()=>{box.valu
    addLine('Choose ingredient or conversion');addLine('Enter amount');addLine('View converted amount','action');
   }else if(pageId==='substitutesPage'){
    addLine('Search ingredient');addLine('Review substitute ideas');addLine('Search','action');
-  }else if(pageId==='pantryPage'){
-   addLine('Enter ingredients on hand');addLine('Find matching recipes','action');
   }else if(pageId==='backupDlg'){
    addLine('Create a backup','action');addLine('Restore a backup','action');addLine('Keep a safe copy');
   }else if(pageId==='appIconDlg'){

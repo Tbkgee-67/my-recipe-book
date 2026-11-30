@@ -1350,7 +1350,7 @@ body[data-mrb-theme="dark"] .section-choice-desc{color:#d4c7b5}
 <div id="status" role="status"></div>
 
 <section class="app-page" id="sectionChooserPage">
- <div class="section-welcome"><h1>Welcome to My Recipe Book</h1><p>Choose what you would like to work on.</p></div>
+ <div class="section-welcome"><h1>Welcome to My Recipe Book</h1><p>Choose what you would like to work on.</p><button type="button" class="alt" id="shareAppBtn" style="margin-top:10px">↗ Share My Recipe Book</button></div>
  <div class="section-choice-grid">
   <button type="button" class="section-choice baking-choice" data-mrb-section="Baking"><span class="section-choice-photo baking-photo" aria-hidden="true"></span><span class="section-choice-title">🍞 Baking</span><span class="section-choice-desc">Bread, sourdough, desserts, recipes and baking tools</span></button>
   <button type="button" class="section-choice smoking-choice" data-mrb-section="Smoking / Curing"><span class="section-choice-photo smoking-photo" aria-hidden="true"></span><span class="section-choice-title">🥩 Smoking / Curing</span><span class="section-choice-desc">Smoking, curing, charcuterie and food temperatures</span></button>
@@ -4019,6 +4019,29 @@ document.addEventListener('click', function(event) {
  if(button&&menu){
   button.addEventListener('click',()=>{menu.open=false;});
  }
+})();
+
+/* Share My Recipe Book — shares the live app link, even from the test build. */
+(()=> {
+ const button=document.getElementById('shareAppBtn');
+ if(!button)return;
+ const shareData={
+  title:'My Recipe Book',
+  text:'Try My Recipe Book — a handy place to keep your recipes and cooking tools.',
+  url:'https://tbkgee-67.github.io/my-recipe-book/index.html'
+ };
+ button.addEventListener('click',async()=>{
+  if(navigator.share){
+   try{await navigator.share(shareData);}catch(error){if(error&&error.name==='AbortError')return;status('Sharing was not available. You can copy the app link instead.',true);}
+   return;
+  }
+  try{
+   await navigator.clipboard.writeText(shareData.url);
+   status('App link copied. You can paste it into a text message, email or social post.');
+  }catch(error){
+   window.prompt('Copy this link to share My Recipe Book:',shareData.url);
+  }
+ });
 })();
 
 </script>

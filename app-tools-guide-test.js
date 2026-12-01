@@ -597,3 +597,16 @@ const importSteps=[
  $('sweetBackBtn')?.addEventListener('click',()=>go('tools'));
 })();
 
+
+
+/* Keep the Share My Recipe Book control directly below Install in App Tools. */
+(()=> {
+ const share=document.getElementById('shareAppBtn');
+ const install=document.getElementById('installAppFromToolsBtn');
+ if(!share||!install)return;
+ const shareWrap=share.parentElement;
+ const installWrap=install.parentElement;
+ if(shareWrap&&installWrap&&shareWrap!==installWrap){
+  installWrap.insertAdjacentElement('afterend',shareWrap);
+ }
+})();

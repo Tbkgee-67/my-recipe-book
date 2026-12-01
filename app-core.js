@@ -592,6 +592,23 @@ renderQuickTools();
  renderOrder();
  const welcomePanel=document.getElementById('welcomeGuideLaunch');const toolsPage=document.getElementById('toolsPage');const toolsToolbar=toolsPage&&toolsPage.querySelector('.toolbar');if(welcomePanel&&toolsToolbar)toolsToolbar.insertAdjacentElement('afterend',welcomePanel);
 })();
+// Independent safety pass: always put Share directly after Install in App Tools.
+(()=>{
+ const host=document.getElementById('toolsPage');
+ const button=document.getElementById('shareAppBtn');
+ const install=document.getElementById('installAppFromToolsBtn');
+ if(!host||!button||!install)return;
+ const group=host.querySelector('.tools-direct-group[data-section="App Tools"] .tools-sections');
+ if(!group)return;
+ const block=button.parentElement;
+ if(!block)return;
+ block.style.margin='0';block.style.padding='0';block.style.border='0';
+ button.hidden=false;button.style.display='block';button.style.visibility='visible';
+ button.style.width='100%';button.style.minHeight='44px';
+ const installBlock=install.parentElement;
+ if(installBlock&&installBlock.parentElement===group)installBlock.insertAdjacentElement('afterend',block);
+ else group.appendChild(block);
+})();
 // Independent safety pass: keep Check for Updates visible in App Tools even if
 // the main tool-grouping pass is interrupted or the original settings dropdown
 // has already been removed.

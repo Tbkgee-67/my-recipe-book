@@ -1551,3 +1551,18 @@ body[data-mrb-theme="dark"] #caloriePage #standaloneNutritionCalculator .recipe-
   background:#211b16!important;
   box-shadow:none!important;
 }
+
+
+/* FINAL APP TOOLS HEADING CONTRAST FIX 2026-12-01 */
+body[data-mrb-theme="dark"] #toolsPage .tools-direct-groups .tools-direct-group[data-section="App Tools"] > h3.tools-direct-heading,
+body[data-mrb-theme="dark"] #toolsPage .tools-direct-groups .tools-direct-group[data-section="App Tools"] > h3.tools-direct-heading.tools-direct-heading {
+  color: #ffe08a !important;
+  -webkit-text-fill-color: #ffe08a !important;
+  background: #34271c !important;
+  border: 2px solid #ffe08a !important;
+  border-left: 7px solid #ffe08a !important;
+  border-radius: 10px !important;
+  opacity: 1 !important;
+  text-shadow: 0 1px 2px #0009 !important;
+  font-weight: 900 !important;
+}

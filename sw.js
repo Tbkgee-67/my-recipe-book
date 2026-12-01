@@ -1,10 +1,11 @@
 // My Recipe Book - production service worker
-// Release marker: Force refreshed App Tools Share placement script (2026-12-01); network-first app refresh.
-// Network-first keeps the installed app current when online, with a cache fallback offline.
+// Release marker: Reliable first-refresh update after sharing (2026-12-01).
+// Bypass the browser HTTP cache when online so the first refresh gets the
+// latest GitHub Pages files; retain a Cache API fallback for offline use.
 
 const CACHE_PREFIX = "my-recipe-book-cache:";
 const SCOPE_CACHE_PREFIX = CACHE_PREFIX + new URL(self.registration.scope).pathname;
-const CACHE_NAME = SCOPE_CACHE_PREFIX;
+const CACHE_NAME = SCOPE_CACHE_PREFIX + "refresh-v2-20261201";
 
 self.addEventListener("install", () => {
   // Wait for the app's Update Now button before replacing the active worker.
@@ -39,7 +40,10 @@ self.addEventListener("fetch", (event) => {
     const cache = await caches.open(CACHE_NAME);
 
     try {
-      const response = await fetch(request);
+      // Important: fetch(request) can still use the browser's own HTTP cache.
+      // no-store forces an actual online check on the very first refresh.
+      const networkRequest = new Request(request, { cache: "no-store" });
+      const response = await fetch(networkRequest);
       if (response && response.ok && response.type === "basic") {
         await cache.put(request, response.clone());
       }

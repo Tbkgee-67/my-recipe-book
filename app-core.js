@@ -522,6 +522,19 @@ renderQuickTools();
        appItems.push(installBlock);
      }
    }
+   // Keep Share My Recipe Book directly below Install in the rebuilt App Tools group.
+   const shareButton=document.querySelector('#shareAppBtn');
+   if(shareButton){
+     const shareBlock=shareButton.parentElement;
+     if(shareBlock){
+       shareBlock.style.margin='0';
+       shareBlock.style.padding='0';
+       shareBlock.style.border='0';
+       shareButton.style.width='100%';
+       shareButton.style.minHeight='44px';
+       appItems.push(shareBlock);
+     }
+   }
  }
  const unique=items=>items.filter((el,i,a)=>a.indexOf(el)===i);
  const dryCureButton=document.createElement('button');dryCureButton.type='button';dryCureButton.className='tool-button alt';dryCureButton.textContent='🥩 Dry Cure Calculator';dryCureButton.addEventListener('click',()=>showPage('baking'));smokingItems.unshift(dryCureButton);

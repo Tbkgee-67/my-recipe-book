@@ -1,5 +1,5 @@
 // My Recipe Book - production service worker
-// Release marker: isolate Test app recipe, photo, and settings storage (2026-11-28)
+// Release marker: Welcome Guide update (2026-12-01); network-first app refresh.
 // Network-first keeps the installed app current when online, with a cache fallback offline.
 
 const CACHE_PREFIX = "my-recipe-book-cache:";

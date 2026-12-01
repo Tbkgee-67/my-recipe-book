@@ -1,5 +1,5 @@
 // My Recipe Book - production service worker
-// Release marker: Share button moved under Install in App Tools (2026-12-01); network-first app refresh.
+// Release marker: Enforce Share button placement below Install in App Tools (2026-12-01); network-first app refresh.
 // Network-first keeps the installed app current when online, with a cache fallback offline.
 
 const CACHE_PREFIX = "my-recipe-book-cache:";

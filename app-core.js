@@ -55,7 +55,7 @@ const BUILT_IN_SAMPLE_PHOTOS={
  'Berry Melomel (Honey & Berry Mead)':'https://images.unsplash.com/photo-1516594915697-87eb3b1c14ea?w=1200&auto=format&fit=crop&q=85'
 };
 const SECTION_CATS_BY_SECTION_KEY='myRecipeBook_section_categories_by_section_v4';
-const SECTION_CATEGORY_DEFAULTS_MIGRATION='myRecipeBook_section_category_defaults_v1';
+const SECTION_CATEGORY_DEFAULTS_MIGRATION='myRecipeBook_section_category_defaults_v2';
 const SECTION_CATEGORY_ORDER_PREFIX='myRecipeBook_category_order_by_section_v1_';
 const SECTION_CATEGORY_DEFAULTS={
  'Baking':['Breakfast','Lunch','Dinner','Desserts','Snacks','Appetizers','Side Dishes','Breads','Cakes & Pies'],

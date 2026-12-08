@@ -3772,7 +3772,101 @@ document.getElementById('pantryClearBtn').addEventListener('click',()=>{box.valu
  ids.forEach(id=>$(id).addEventListener('input',calculate));
  $('doughCalculate').onclick=calculate;
  $('doughReset').onclick=()=>{$('doughPreset').value='pizza';setPreset();$('doughFerment').value='same';updateFields();calculate()};
- $('doughPrint').onclick=()=>{calculate();const w=window.open('','_blank');if(!w)return;w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Dough Recipe</title><style>body{font:16px Arial;padding:24px}h1{font-size:22px}pre{white-space:pre-wrap;font:16px/1.6 Arial}</style></head><body><h1>My Recipe Book — Dough Formula</h1><pre>'+($('doughResults').dataset.recipe||'')+'</pre></body></html>');w.document.close();w.focus();w.print()};
+ $('doughPrint').onclick=()=>{calculate();const w=window.open('','_blank');if(!w)return;w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Dough Recipe</title><style>body{font:16px Arial;padding:24px}h1{font-size:22px}pre{white-space:pre-wrap;font:16px/1.6 Arial}</style></head><body><h1>My Recipe Book — Dough Formula</h1><pre>'+($('doughResults').dataset.recipe||'')+'</pre>
+<!-- mrb-move-recipe-test-v1: Move a recipe between the three main sections without rebuilding its record. -->
+<dialog id="mrbMoveRecipeDlg">
+ <div class="mh"><h2>↗ Move Recipe</h2><button class="alt" id="mrbMoveClose" type="button">Close</button></div>
+ <div class="mb">
+  <p id="mrbMoveRecipeName" style="font-weight:700"></p>
+  <p>Choose the section and category where this recipe should appear.</p>
+  <div class="field"><label for="mrbMoveSection">Move to section</label>
+   <select id="mrbMoveSection"><option value="Baking">Baking</option><option value="Brewing">Brewing</option><option value="Smoking / Curing">Smoking / Curing</option></select>
+  </div>
+  <div class="field"><label for="mrbMoveCategory">Destination category</label><select id="mrbMoveCategory"></select></div>
+  <p class="help">The recipe's photo, ingredients, directions, source, favourites and other saved details will be kept.</p>
+  <p id="mrbMoveStatus" class="help" role="status" aria-live="polite"></p>
+  <div class="row"><button id="mrbMoveConfirm" type="button">Move Recipe</button><button class="alt" id="mrbMoveCancel" type="button">Cancel</button></div>
+ </div>
+</dialog>
+<script id="mrb-move-recipe-test-v1">
+(()=>{
+ const $=id=>document.getElementById(id);
+ const STORE_KEY='myRecipeBook_v1';
+ const SECTION_KEY='myRecipeBook_section_categories_by_section_v4';
+ const sections=['Baking','Brewing','Smoking / Curing'];
+ const fallback={
+  'Baking':['Breads','Breakfast','Lunch','Dinner','Desserts','Snacks','Appetizers','Side Dishes','Cakes & Pies'],
+  'Brewing':['Mead','Wine','Cider','Beer','Fermented Drinks'],
+  'Smoking / Curing':['Beef','Pork','Poultry','Fish','Sausage','Jerky','Bacon','Cheese']
+ };
+ let selectedId=null;
+ const read=(key,fallbackValue)=>{try{const value=JSON.parse(localStorage.getItem(key));return value??fallbackValue}catch{return fallbackValue}};
+ function optionsFor(section){
+  const all=read(SECTION_KEY,{});
+  const values=Array.isArray(all[section])?all[section]:[];
+  return [...new Set([...fallback[section],...values])].filter(Boolean);
+ }
+ function refreshCategories(){
+  const section=$('mrbMoveSection').value;
+  const select=$('mrbMoveCategory');
+  const categories=optionsFor(section);
+  select.innerHTML=categories.map(name=>{const option=document.createElement('option');option.value=name;option.textContent=String(name).replaceAll('::',' › ');return option.outerHTML}).join('');
+ }
+ function openMove(){
+  const detail=$('detailDlg');
+  if(!detail||!detail.open)return;
+  const recipes=read(STORE_KEY,[]);
+  const shownName=$('detail')?.querySelector('.recipe-title-box h2')?.textContent||'';
+  const record=recipes.find(r=>r&&r.id===window.__mrbMoveDetailId);
+  const candidate=record||recipes.find(r=>r&&String(r.title||'')===shownName.replace(/^⭐\s*/,'')); 
+  if(!candidate){$('mrbMoveStatus').textContent='Could not find this recipe in saved data. Please close and reopen the recipe.';return;}
+  selectedId=candidate.id;
+  $('mrbMoveRecipeName').textContent=candidate.title||'Selected recipe';
+  $('mrbMoveSection').value=sections.includes(candidate.section)?candidate.section:'Baking';
+  refreshCategories();
+  const currentCategory=(candidate.categories||[]).find(c=>optionsFor($('mrbMoveSection').value).includes(c));
+  if(currentCategory)$('mrbMoveCategory').value=currentCategory;
+  $('mrbMoveStatus').textContent='';
+  $('mrbMoveRecipeDlg').showModal();
+ }
+ function addButton(){
+  const row=$('editBtn')?.parentElement;
+  if(!row||$('mrbMoveOpen'))return;
+  const button=document.createElement('button');
+  button.type='button';button.className='alt';button.id='mrbMoveOpen';button.textContent='↗ Move Recipe';
+  button.addEventListener('click',openMove);
+  $('editBtn').insertAdjacentElement('beforebegin',button);
+ }
+ $('mrbMoveSection').addEventListener('change',refreshCategories);
+ function close(){if($('mrbMoveRecipeDlg').open)$('mrbMoveRecipeDlg').close();}
+ $('mrbMoveClose').addEventListener('click',close);
+ $('mrbMoveCancel').addEventListener('click',close);
+ $('mrbMoveConfirm').addEventListener('click',()=>{
+  if(!selectedId)return;
+  const destination=$('mrbMoveSection').value;
+  const category=$('mrbMoveCategory').value;
+  if(!sections.includes(destination)||!category){$('mrbMoveStatus').textContent='Choose a destination section and category.';return;}
+  const recipes=read(STORE_KEY,[]);
+  const index=recipes.findIndex(r=>r&&r.id===selectedId);
+  if(index<0){$('mrbMoveStatus').textContent='Recipe not found in saved recipes. Nothing was changed.';return;}
+  const oldSection=recipes[index].section;
+  if(oldSection===destination){$('mrbMoveStatus').textContent='This recipe is already in that section. Choose a different section.';return;}
+  recipes[index]={...recipes[index],section:destination,categories:[category],updatedAt:Date.now()};
+  try{
+   localStorage.setItem(STORE_KEY,JSON.stringify(recipes));
+   close();
+   const detail=$('detailDlg');if(detail?.open)detail.close();
+   alert('Recipe moved to '+destination+' → '+category+'. All other saved recipe details were preserved.');
+   location.reload();
+  }catch(error){$('mrbMoveStatus').textContent='Could not save the move. Your recipe has not been changed.';}
+ });
+ const observer=new MutationObserver(addButton);
+ observer.observe(document.getElementById('detailDlg'),{childList:true,subtree:true});
+ addButton();
+})();
+</script>
+
+</body></html>');w.document.close();w.focus();w.print()};
  $('doughCopy').onclick=async()=>{calculate();const value=$('doughResults').dataset.recipe||'';try{await navigator.clipboard.writeText(value);$('doughCopy').textContent='Copied!';setTimeout(()=>$('doughCopy').textContent='Copy ingredients',1600)}catch(e){const area=document.createElement('textarea');area.value=value;document.body.appendChild(area);area.select();document.execCommand('copy');area.remove();$('doughCopy').textContent='Copied!'}};
  $('doughBackBtn').onclick=()=>{quickToolMode=false;showPage('tools');};
  updateFields();setPreset();

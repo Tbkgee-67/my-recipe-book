@@ -1184,6 +1184,61 @@ $('shareRecipeBtn').onclick=async()=>{
     if(e.name!=='AbortError')say('Could not open sharing. You can copy the recipe text from the prompt.',true);
   }
 };
+
+// Move a saved recipe between Baking, Brewing and Smoking / Curing.
+(()=>{
+ const $m=id=>document.getElementById(id);
+ const sections=['Baking','Brewing','Smoking / Curing'];
+ let selectedId=null;
+ function categoriesFor(section){
+  const defaults=SECTION_CATEGORY_DEFAULTS[section]||[];
+  const custom=getSectionCustomCategories(section)||[];
+  return [...new Set([...defaults,...custom])].filter(Boolean);
+ }
+ function refreshMoveCategories(){
+  const select=$m('mrbMoveCategory');
+  const values=categoriesFor($m('mrbMoveSection').value);
+  select.innerHTML='';
+  values.forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=String(value).replaceAll('::',' › ');select.appendChild(option)});
+ }
+ function openMoveRecipe(){
+  const recipe=recipes.find(item=>String(item.id)===String(detailId));
+  if(!recipe){$m('mrbMoveStatus').textContent='Could not find this recipe in saved data. Please close and reopen it.';return;}
+  selectedId=recipe.id;
+  $m('mrbMoveRecipeName').textContent=recipe.title||'Selected recipe';
+  $m('mrbMoveSection').value=sections.includes(recipeSection(recipe))?recipeSection(recipe):'Baking';
+  refreshMoveCategories();
+  const current=(recipe.categories||[]).find(value=>categoriesFor($m('mrbMoveSection').value).includes(value));
+  if(current)$m('mrbMoveCategory').value=current;
+  $m('mrbMoveStatus').textContent='';
+  $m('mrbMoveRecipeDlg').showModal();
+ }
+ function closeMoveRecipe(){if($m('mrbMoveRecipeDlg').open)$m('mrbMoveRecipeDlg').close();}
+ $m('mrbMoveOpen').addEventListener('click',openMoveRecipe);
+ $m('mrbMoveSection').addEventListener('change',refreshMoveCategories);
+ $m('mrbMoveClose').addEventListener('click',closeMoveRecipe);
+ $m('mrbMoveCancel').addEventListener('click',closeMoveRecipe);
+ $m('mrbMoveConfirm').addEventListener('click',()=>{
+  if(selectedId===null)return;
+  const destination=$m('mrbMoveSection').value;
+  const category=$m('mrbMoveCategory').value;
+  if(!sections.includes(destination)||!category){$m('mrbMoveStatus').textContent='Choose a destination section and category.';return;}
+  const index=recipes.findIndex(item=>String(item.id)===String(selectedId));
+  if(index<0){$m('mrbMoveStatus').textContent='Recipe not found. Nothing was changed.';return;}
+  const oldSection=recipeSection(recipes[index]);
+  if(oldSection===destination){$m('mrbMoveStatus').textContent='This recipe is already in that section. Choose a different section.';return;}
+  recipes[index]={...recipes[index],section:destination,categories:[category],updatedAt:Date.now()};
+  currentSection=destination;
+  active='All recipes';
+  cats=[...new Set(['All recipes','Favorites',...getSectionCustomCategories(destination)])];
+  if(!save())return;
+  closeMoveRecipe();
+  close('detailDlg');
+  render();
+  say('Recipe moved to '+destination+' → '+category+'. All other saved recipe details were preserved.');
+ });
+})();
+
 $('deleteBtn').onclick=async()=>{let r=recipes.find(x=>String(x.id)===String(detailId));if(!r||!confirm('Delete "'+r.title+'"? This cannot be undone unless you have a backup.'))return;if(!await authorizeDestructiveAction())return;const deleted=getDeletedRecipeIds();deleted.push(String(r.id));if(!saveDeletedRecipeIds(deleted))return;recipes=recipes.filter(x=>String(x.id)!==String(r.id));if(save()){close('detailDlg');render();say('Recipe deleted permanently. Sync will not restore it.')}};$('printBtn').onclick=()=>{let r=recipes.find(x=>x.id===detailId);if(!r)return;let w=window.open('','_blank');if(!w){say('Allow pop-ups to print this recipe.',true);return}w.document.write(`<meta charset="utf-8"><title>${esc(r.title)}</title><h1>${esc(r.title)}</h1><p>${esc(r.description)}</p>${section('Ingredients',r.ingredients)}${section('Directions',r.directions)}${section('Nutrition',r.nutrition)}${section('Notes / source / tips',r.notes)}<script>onload=()=>print()<\/script>`);w.document.close()};
 function renameCategory(oldName){if(['All recipes','Favorites','Favorite'].includes(oldName)){say('This built-in category cannot be edited or deleted.',true);return}let next=prompt('Edit category name:',oldName);if(next===null)return;next=next.trim();if(!next||next===oldName)return;if(['All recipes','Favorites'].includes(next)){say('That category name is reserved.',true);return}if(cats.includes(next)){say('A category with that name already exists.',true);return}cats=cats.map(c=>c===oldName?next:c);recipes=recipes.map(r=>({...r,categories:r.categories.map(c=>c===oldName?next:c),updatedAt:r.categories.includes(oldName)?Date.now():r.updatedAt}));let deleted=parse(localStorage.getItem(DK),[]);if(!Array.isArray(deleted))deleted=[];if(!deleted.includes(oldName))deleted.push(oldName);localStorage.setItem(DK,JSON.stringify(deleted.filter(c=>c!==next)));if(active===oldName)active=next;if(save()){render();say('Category renamed. Recipes using it have been updated.')}}
 async function deleteCategory(name){if(['All recipes','Favorites','Favorite'].includes(name)){say('This built-in category cannot be edited or deleted.',true);return}if(!confirm('Delete the category “'+name+'”? It will also be removed from any recipes that use it. The recipes themselves will not be deleted.'))return;if(!await authorizeDestructiveAction())return;cats=cats.filter(c=>c!==name);recipes=recipes.map(r=>({...r,categories:r.categories.filter(c=>c!==name),updatedAt:r.categories.includes(name)?Date.now():r.updatedAt}));let deleted=parse(localStorage.getItem(DK),[]);if(!Array.isArray(deleted))deleted=[];if(!deleted.includes(name))deleted.push(name);localStorage.setItem(DK,JSON.stringify(deleted));if(active===name)active='All recipes';if(save()){render();say('Category deleted. Recipes were kept.')}}

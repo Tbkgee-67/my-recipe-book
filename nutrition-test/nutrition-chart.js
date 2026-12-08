@@ -129,7 +129,8 @@ function addChart(){
 }
 function printChart(r){
  const d=dataFor(r),labels=['Calories','Protein','Fat','Sugar'],units=['kcal','g','g','g'],rows=labels.map((x,i)=>'<tr><th>'+x+'</th><td>'+Number(d.values[i]||0).toLocaleString(undefined,{maximumFractionDigits:1})+' '+units[i]+'</td></tr>').join('');
- const warning=d.unknown.length&&!d.manual?'<p><em>Partial estimate. Ingredients not matched: '+esc(d.unknown.join('; '))+'</em></p>':'';
+ const warnings=[];if(d.unknown.length&&!d.manual)warnings.push('Partial estimate. Ingredients not matched: '+esc(d.unknown.join('; ')));if(!d.servingsKnown&&!d.manual)warnings.push('Yield does not specify servings; this calculation uses 1 batch.');
+ const warning=warnings.map(x=>'<p><em>'+x+'</em></p>').join('');
  return '<h2>Nutrition Chart</h2><p>Per serving (yield: '+esc(r.yield||d.servings)+'; serving count used: '+esc(d.servings)+').</p><table class="nutrition-print-table">'+rows+'</table>'+warning+'<p><em>Estimated values only; actual nutrition varies by brand, portion size and preparation.</em></p>';
 }
 document.addEventListener('click',event=>{

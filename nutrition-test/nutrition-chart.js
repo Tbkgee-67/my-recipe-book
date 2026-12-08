@@ -72,7 +72,7 @@ function matchFood(text){const n=norm(text);for(const item of aliases){if((' '+n
 function parseLine(line){
  const original=String(line||'').trim().replace(/^[•▪*-]\s*/,'');if(!original)return null;
  const m=original.match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d+\s*[¼½¾⅓⅔⅛⅜⅝⅞]|\d+(?:\.\d+)?|[¼½¾⅓⅔⅛⅜⅝⅞])?\s*(.*)$/);
- const qty=qtyVal(m?.[1]),rest=m?.[2]||original,food=matchFood(rest);if(!food)return{unknown:original};
+ const qty=qtyVal(m?.[1]),rest=m?.[2]||original;if(!m?.[1]&&!/^\s*(pinch|dash)\b/i.test(rest))return{unknown:original};const food=matchFood(rest);if(!food)return{unknown:original};
  let grams=null;const par=rest.match(/\(([^)]*)\)/),wt=par?.[1]||rest;
  const range=wt.match(/(\d+(?:\.\d+)?)\s*(?:-|–|to)\s*(\d+(?:\.\d+)?)\s*(kg|g|grams?|lb|lbs|pounds?|oz|ounces?)\b/i);
  const single=wt.match(/(\d+(?:\.\d+)?)\s*(kg|g|grams?|lb|lbs|pounds?|oz|ounces?)\b/i);

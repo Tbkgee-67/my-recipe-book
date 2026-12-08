@@ -78,8 +78,12 @@ function parseLine(line){
  const single=wt.match(/(\d+(?:\.\d+)?)\s*(kg|g|grams?|lb|lbs|pounds?|oz|ounces?)\b/i);
  if(range||single){const x=range||single,val=range?(+x[1]+ +x[2])/2:+x[1],u=x[3].toLowerCase();grams=val*(u==='kg'?1000:/^g/.test(u)?1:/^lb|^pound/.test(u)?453.592:28.3495);}
  else{
-  const um=rest.match(/^\s*(cups?|c\b|tablespoons?|tbsp\b|tbs\b|teaspoons?|tsp\b|ml\b|millilit(?:er|re)s?|lit(?:er|re)s?|slices?|cloves?|large|medium|small|whole|racks?|pinches?|dashes?|cans?)\b/i),u=(um?.[1]||'').toLowerCase();
-  if(u==='cup'||u==='cups'||u==='c')grams=qty*(food.cup||240);
+  const um=rest.match(/^\s*(grams?|g\b|kg\b|lbs?\b|pounds?\b|oz\b|ounces?|cups?|c\b|tablespoons?|tbsp\b|tbs\b|teaspoons?|tsp\b|ml\b|millilit(?:er|re)s?|lit(?:er|re)s?|slices?|cloves?|large|medium|small|whole|racks?|pinches?|dashes?|cans?)\b/i),u=(um?.[1]||'').toLowerCase();
+  if(u==='g'||u.startsWith('gram'))grams=qty;
+  else if(u==='kg')grams=qty*1000;
+  else if(/^lb|^pound/.test(u))grams=qty*453.592;
+  else if(/^oz|^ounce/.test(u))grams=qty*28.3495;
+  else if(u==='cup'||u==='cups'||u==='c')grams=qty*(food.cup||240);
   else if(/^(tbsp|tbs|tablespoon)/.test(u))grams=qty*(food.tbsp||15);
   else if(/^(tsp|teaspoon)/.test(u))grams=qty*(food.tsp||5);
   else if(u==='ml'||u.startsWith('milliliter'))grams=qty;
@@ -98,8 +102,8 @@ function parseLine(line){
 function estimate(recipe){
  const lines=String(recipe.ingredients||'').split(/\r?\n/).map(parseLine).filter(Boolean),tot=[0,0,0,0],unknown=[];let matched=0;
  lines.forEach(x=>{if(x.unknown){unknown.push(x.unknown);return;}matched++;x.food.v.forEach((v,i)=>tot[i]+=v*x.grams/100);});
- let servings=1;const y=String(recipe.yield||'').match(/(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?))?/);if(y)servings=y[2]?(+y[1]+ +y[2])/2:+y[1];
- servings=Math.max(.1,servings);return{values:tot.map(x=>Math.round(x/servings*10)/10),servings,unknown,matched,total:lines.length};
+ let servings=1,servingsKnown=false;const y=String(recipe.yield||'').match(/(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?))?\s*(servings?|portions?|people|rolls?|muffins?|cookies?|pieces?|slices?|biscuits?)\b/i);if(y){servings=y[2]?(+y[1]+ +y[2])/2:+y[1];servingsKnown=true;}
+ servings=Math.max(.1,servings);return{values:tot.map(x=>Math.round(x/servings*10)/10),servings,servingsKnown,unknown,matched,total:lines.length};
 }
 function overrides(){try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');return x&&typeof x==='object'?x:{};}catch{return{};}}
 function recipeNow(){
@@ -116,7 +120,7 @@ function addChart(){
  card.innerHTML='<button type="button" id="mrbNutritionToggle" aria-expanded="false">🥗 Nutrition Chart <span aria-hidden="true">▼</span></button><div id="mrbNutritionPanel" hidden><p class="mrb-nutrition-caption">Estimated nutrition per serving, based on ingredients and recipe yield.</p><div id="mrbNutritionValues">'+valuesHTML(d.values)+'</div><p id="mrbNutritionNote" class="mrb-nutrition-note"></p><div class="mrb-nutrition-actions"><button type="button" class="alt" id="mrbNutritionEdit">✏️ Edit values</button><button type="button" class="alt" id="mrbNutritionReset">↻ Use automatic estimate</button></div><div id="mrbNutritionEditor" hidden><label>Servings in this recipe <input id="mrbNutritionServings" type="number" min=".1" step=".1"></label><div class="mrb-nutrition-edit-grid"><label>Calories (kcal)<input id="mrbNutritionKcal" type="number" min="0" step=".1"></label><label>Protein (g)<input id="mrbNutritionProtein" type="number" min="0" step=".1"></label><label>Fat (g)<input id="mrbNutritionFat" type="number" min="0" step=".1"></label><label>Sugar (g)<input id="mrbNutritionSugar" type="number" min="0" step=".1"></label></div><button type="button" id="mrbNutritionSave">Save nutrition values</button></div><p id="mrbNutritionStatus" class="mrb-nutrition-status" aria-live="polite"></p></div>';
  anchor.insertAdjacentElement('afterend',card);
  const panel=$('mrbNutritionPanel'),toggle=$('mrbNutritionToggle'),editor=$('mrbNutritionEditor'),edit=$('mrbNutritionEdit'),note=$('mrbNutritionNote');
- const showNote=()=>{const x=dataFor(r);note.textContent=(x.manual?'Manual values saved. ':'')+(x.unknown.length?'Partial estimate: '+x.unknown.length+' ingredient line(s) need a match ('+x.unknown.slice(0,3).join('; ')+(x.unknown.length>3?'…':'')+'). ':'')+(!x.matched?'No ingredients could be matched yet. Please edit the values. ':'')+'Estimates vary by brand, preparation and actual ingredient weight.';};
+ const showNote=()=>{const x=dataFor(r);note.textContent=(x.manual?'Manual values saved. ':'')+(x.unknown.length?'Partial estimate: '+x.unknown.length+' ingredient line(s) need a match ('+x.unknown.slice(0,3).join('; ')+(x.unknown.length>3?'…':'')+'). ':'')+(!x.matched?'No ingredients could be matched yet. Please edit the values. ':'')+(!x.servingsKnown?'Yield does not specify servings; calculation currently uses 1 batch. Edit values to enter the number of servings. ':'')+'Estimates vary by brand, preparation and actual ingredient weight.';};
  showNote();
  toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));toggle.querySelector('span').textContent=panel.hidden?'▼':'▲';});
  edit.addEventListener('click',()=>{const x=dataFor(r);editor.hidden=!editor.hidden;$('mrbNutritionServings').value=x.servings;['Kcal','Protein','Fat','Sugar'].forEach((n,i)=>$('mrbNutrition'+n).value=x.values[i]);edit.textContent=editor.hidden?'✏️ Edit values':'Hide editing';});

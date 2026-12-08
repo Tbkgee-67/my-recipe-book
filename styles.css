@@ -1566,3 +1566,20 @@ body[data-mrb-theme="dark"] #toolsPage .tools-direct-groups .tools-direct-group[
   text-shadow: 0 1px 2px #0009 !important;
   font-weight: 900 !important;
 }
+
+/* Per-recipe nutrition chart — live app */
+.mrb-nutrition-chart{margin:14px 0;padding:12px;border:1px solid #80643e;border-radius:12px;background:#2b2119;color:#f7ead7}
+#mrbNutritionToggle{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;background:#34271c!important;color:#ffe08a!important;border:1px solid #8d6d3f!important;font-weight:800}
+#mrbNutritionPanel{padding-top:10px}
+.mrb-nutrition-caption,.mrb-nutrition-note,.mrb-nutrition-status{font-size:.9em;color:#e2d2b7}
+.mrb-nutrition-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.mrb-nutrition-value{background:#3a2d21;border:1px solid #70583a;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:3px}
+.mrb-nutrition-value strong{font-size:1.2em;color:#ffe08a}
+.mrb-nutrition-value small{font-size:.7em;color:#e2d2b7}
+.mrb-nutrition-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#mrbNutritionEditor{border-top:1px solid #70583a;padding-top:10px;margin-top:10px}
+#mrbNutritionEditor label{display:flex;flex-direction:column;gap:4px;margin:7px 0;color:#f7ead7}
+#mrbNutritionEditor input{width:100%;max-width:240px}
+.mrb-nutrition-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#mrbNutritionSave{margin-top:8px}
+@media(min-width:620px){.mrb-nutrition-values{grid-template-columns:repeat(4,minmax(0,1fr))}}

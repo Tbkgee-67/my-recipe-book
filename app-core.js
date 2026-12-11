@@ -265,7 +265,7 @@ $('saveCategoryManager').onclick=()=>{const section=currentSection||'Baking';con
 $('cancelCategoryManager').onclick=$('categoryManagerBackBtn').onclick=()=>showPage('tools');
 $('openCategoryManagerBtn').onclick=startCategoryManager;
 
-$('toolsGearBtn').onclick=()=>{if(!$('toolsPage').classList.contains('hidden'))showPage(currentSection?'recipes':'sectionChooser');else showPage('tools')};$('switchSectionBtn').onclick=showMRBSectionChooser;document.querySelectorAll('[data-mrb-section]').forEach(btn=>btn.addEventListener('click',()=>chooseMRBSection(btn.dataset.mrbSection)));
+$('toolsGearBtn').onclick=()=>{if(!$('toolsPage').classList.contains('hidden'))showPage(currentSection?'recipes':'sectionChooser');else{quickToolMode=false;showPage('tools')}};$('switchSectionBtn').onclick=showMRBSectionChooser;document.querySelectorAll('[data-mrb-section]').forEach(btn=>btn.addEventListener('click',()=>chooseMRBSection(btn.dataset.mrbSection)));
 $('appToolsBackBtn').onclick=()=>showPage(currentSection?'recipes':'sectionChooser');
 
 $('quickTimerBtn').onclick=()=>showPage('timer');

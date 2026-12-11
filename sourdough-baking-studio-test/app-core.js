@@ -50,6 +50,7 @@
    }
   }
  }catch(e){}
+ window.__MRB_TEST_STORAGE_DIAGNOSTIC__=(()=>{try{const raw=nativeGet.call(store,LIVE_PREFIX+'myRecipeBook_v1');const parsed=raw?JSON.parse(raw):null;const testRaw=nativeGet.call(store,testRecipeKey);const testParsed=testRaw?JSON.parse(testRaw):null;return {liveVisible:Array.isArray(parsed),liveCount:Array.isArray(parsed)?parsed.length:0,testCount:Array.isArray(testParsed)?testParsed.length:0};}catch(e){return {liveVisible:false,liveCount:0,testCount:0};}})();
  proto.getItem=function(key){return nativeGet.call(this,PREFIX+String(key))};
  proto.setItem=function(key,value){return nativeSet.call(this,PREFIX+String(key),value)};
  proto.removeItem=function(key){return nativeRemove.call(this,PREFIX+String(key))};
@@ -1586,7 +1587,9 @@ $('customAppIconFile').addEventListener('change',async e=>{
  }catch(err){say(err.message||'Could not use that picture.',true);}
  finally{if(url)URL.revokeObjectURL(url);e.target.value='';}
 });
-load();seedSampleRecipesIfFresh();applyAppIcon();$('sectionChooserPage').classList.add('hidden');setCategoriesCollapsed(true);driveSay('Google Drive is not connected in this session. Tap Connect Google Drive to resume syncing.');migrateAndLoadRecipePhotos().then(()=>showPage('sectionChooser'));getAutoSaveHandle().then(async h=>{
+load();
+(()=>{const d=window.__MRB_TEST_STORAGE_DIAGNOSTIC__||{};const panel=document.createElement('section');panel.id='testRecipeTransferStatus';panel.style.cssText='margin:12px auto;padding:12px 14px;max-width:900px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);font-size:.94rem;line-height:1.45';let message='';if(d.liveVisible&&d.liveCount>0){message='The live app storage is visible ('+d.liveCount+' recipes). The test app currently has '+recipes.length+' recipes. If the recipe list is still empty, send me this message so I can correct the import step.';}else{message='The live app storage is not visible to this test session. Your live recipes are safe. To copy them, open the live app → Tools → Backup / Restore → Download recipe backup. Then open this test app → Tools → Backup / Restore → Restore / merge and choose that downloaded JSON file.';}panel.textContent='Recipe transfer check: '+message;const host=document.querySelector('main')||document.body;host.insertBefore(panel,host.firstChild);})();
+seedSampleRecipesIfFresh();applyAppIcon();$('sectionChooserPage').classList.add('hidden');setCategoriesCollapsed(true);driveSay('Google Drive is not connected in this session. Tap Connect Google Drive to resume syncing.');migrateAndLoadRecipePhotos().then(()=>showPage('sectionChooser'));getAutoSaveHandle().then(async h=>{
  if(!h){
   $('autoSaveStatus').textContent=(typeof window.showSaveFilePicker==='function'||typeof window.showDirectoryPicker==='function')
    ?'Your recipes are saved on this device. Tap Automatic Save / Backup to choose an additional backup file or folder.'

@@ -544,11 +544,20 @@ renderQuickTools();
  const container=document.createElement('div');container.className='tools-direct-groups';
  groups.forEach((group,index)=>{
    const section=document.createElement('section');section.className='tools-direct-group tools-direct-group-'+index;section.dataset.group=index;section.dataset.section=group.section;
-   const heading=document.createElement('h3');heading.className='tools-direct-heading';heading.textContent=group.name;section.appendChild(heading);
-   const list=document.createElement('div');list.className='tools-sections';list.style.cssText='display:grid;grid-template-columns:1fr;gap:7px;margin:0';
+   const heading=document.createElement('button');heading.type='button';heading.className='tools-direct-heading';heading.textContent=group.name;
+   heading.setAttribute('aria-expanded','false');
+   const list=document.createElement('div');list.className='tools-sections';list.id='tools-group-list-'+index;list.style.cssText='display:none;grid-template-columns:1fr;gap:7px;margin:0';
+   heading.setAttribute('aria-controls',list.id);
+   const indicator=document.createElement('span');indicator.className='tools-direct-indicator';indicator.textContent='＋';indicator.setAttribute('aria-hidden','true');heading.appendChild(indicator);
+   heading.addEventListener('click',()=>{
+     const expanded=heading.getAttribute('aria-expanded')==='true';
+     heading.setAttribute('aria-expanded',String(!expanded));
+     list.style.display=expanded?'none':'grid';
+     indicator.textContent=expanded?'＋':'－';
+   });
    group.items.forEach(el=>{el.style.width='100%';el.style.minHeight='44px';list.appendChild(el)});
    if(!group.items.length){const empty=document.createElement('p');empty.className='help';empty.textContent='No tools in this section.';list.appendChild(empty);}
-   section.appendChild(list);container.appendChild(section);group.section=section;group.list=list;
+   section.appendChild(heading);section.appendChild(list);container.appendChild(section);group.section=section;group.list=list;
  });
  if(originalMain)originalMain.remove();
  const muted=host.querySelector(':scope > .panel > .tool-content > p.muted');if(muted)muted.remove();

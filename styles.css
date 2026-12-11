@@ -264,6 +264,9 @@ img{max-width:100%;height:auto}
 /* Distinct, high-contrast section headers and panels on the Tools page. */
 #toolsPage .tools-direct-group{margin:18px 0 22px;padding:12px;border:2px solid;border-radius:15px;box-shadow:0 3px 12px #00000012}
 #toolsPage .tools-direct-heading{margin:0 0 12px;padding:12px 14px;border-radius:9px;font-size:1.12rem;font-weight:850;letter-spacing:.02em}
+#toolsPage button.tools-direct-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none;font-family:inherit;line-height:1.35}
+#toolsPage button.tools-direct-heading:focus-visible{outline:3px solid #ffe08a;outline-offset:3px}
+#toolsPage .tools-direct-indicator{font-size:1.25rem;font-weight:900;flex:0 0 auto;line-height:1}
 #toolsPage .tools-direct-group-0{border-color:#6d8d4c;background:#f2f7ed}
 #toolsPage .tools-direct-group-0 .tools-direct-heading{background:#dcebcf;color:#263d1d;border-left:7px solid #587b37}
 #toolsPage .tools-direct-group-1{border-color:#b58a43;background:#fff8eb}

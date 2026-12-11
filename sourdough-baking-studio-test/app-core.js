@@ -371,9 +371,6 @@ const QUICK_TOOL_ITEMS=[
  {id:'drycure',label:'🥩 Dry Cure Calculator',page:'baking',group:'Smoking / Curing Tools'},
  {id:'hydration',label:'💧 Sourdough Hydration Calculator',page:'hydration',group:'Baking Tools'},
  {id:'dough',label:'🍞 Dough Calculator',page:'dough',group:'Baking Tools'},
- {id:'bakersPct',label:'⚖️ Baker’s Percentage Calculator',page:'bakersPct',group:'Baking Tools'},
- {id:'preferment',label:'🥣 Preferment Calculator',page:'preferment',group:'Baking Tools'},
- {id:'doughTemp',label:'🌡️ Dough Temperature Calculator',page:'doughTemp',group:'Baking Tools'},
  {id:'fermentationSchedule',label:'⏱️ Fermentation Schedule',page:'fermentationSchedule',group:'Sourdough Tools'},
  {id:'timer',label:'⏱️ Baking Timer',page:'timer',group:'Baking Tools'},
  {id:'calendar',label:'📅 Recipe Calendar & Daily Tasks',page:'calendar',group:'Baking Tools'},
@@ -391,7 +388,6 @@ const QUICK_TOOL_ITEMS=[
  {id:'autosave',label:'💾 Automatic Save / Backup',page:'action',group:'App Tools'},
  {id:'measure',label:'📏 Measurement Converter',page:'measurement',group:'Baking Tools'},
  {id:'substitutes',label:'🔄 Ingredient Substitutes',page:'substitutes',group:'Baking Tools'},
- {id:'pantry',label:'🥕 Pantry / What’s-in-My-Fridge',page:'pantry',group:'Baking Tools'},
  {id:'shopping',label:'🛒 Shopping List',page:'shopping',group:'Baking Tools'},
  {id:'inventory',label:'🥕 Pantry Inventory',page:'inventory',group:'Baking Tools'}
 ];
@@ -514,8 +510,10 @@ renderQuickTools();
  const brewingIds=['openAbvCalculatorBtn','openAbvBoostCalculatorBtn','openSweetnessCalculatorBtn','openCustomBrewBtn'];
  brewingIds.forEach(id=>{const btn=firstArea.querySelector('#'+id);if(btn)wineItems.push(btn);});
  // All ordinary tools from the original tools list belong in Baking Tools.
+ const retiredToolPattern=/Baker.?s Percentage Calculator|Preferment Calculator|Dough Temperature Calculator|Pantry \/ What.?s-in-My-Fridge/i;
  Array.from(firstArea.children).forEach(el=>{
    if(el===wineDetail)return;
+   if(el.matches('button.tool-button') && retiredToolPattern.test(el.textContent||'')){el.remove();return;}
    if(el.matches('button.tool-button')){if(['openCategoryManagerBtn','toolsOpenCalendarBtn','addBtn','importBtn'].includes(el.id))appItems.push(el);else if(el.id==='openCookingTempsMenuBtn')smokingItems.push(el);else bakingItems.push(el);}
  });
  // Only the five requested settings/ownership functions remain in App Tools.
@@ -591,7 +589,7 @@ renderQuickTools();
  ];
  const container=document.createElement('div');container.className='tools-direct-groups';
  groups.forEach((group,index)=>{
-   const section=document.createElement('section');section.className='tools-direct-group tools-direct-group-'+index;section.dataset.group=index;section.dataset.section=group.section;
+   const section=document.createElement('section');section.className='tools-direct-group tools-direct-group-'+index;section.dataset.group=index;section.dataset.section=group.section;section.style.setProperty('display','block','important');section.style.setProperty('visibility','visible','important');
    const heading=document.createElement('h3');heading.className='tools-direct-heading';heading.textContent=group.name;section.appendChild(heading);
    const list=document.createElement('div');list.className='tools-sections';list.style.cssText='display:grid;grid-template-columns:1fr;gap:7px;margin:0';
    group.items.forEach(el=>{el.style.width='100%';el.style.minHeight='44px';list.appendChild(el)});
@@ -628,7 +626,7 @@ renderQuickTools();
  const orderList=document.createElement('div');orderList.className='quick-tool-order-list';orderList.setAttribute('aria-label','Tools order');arrangeContent.appendChild(orderList);arrange.appendChild(arrangeContent);
  container.insertAdjacentElement('afterend',arrange);
  const keyOf=el=>el.id||el.textContent.trim().slice(0,80);
- const labelOf=el=>el.textContent.trim();
+ const labelOf=el=>(el.matches('button')?el.textContent:(el.querySelector('button.tool-button')?.textContent||el.textContent)).trim();
  const getOrder=g=>{const keys=Array.from(g.list.children).filter(el=>el.matches('button,details,div')).map(keyOf);let saved=[];try{const all=JSON.parse(localStorage.getItem(orderKey)||'{}');saved=Array.isArray(all[g.name])?all[g.name]:[]}catch{}return [...saved.filter(k=>keys.includes(k)),...keys.filter(k=>!saved.includes(k))]};
  const saveOrder=(g,order)=>{let all={};try{all=JSON.parse(localStorage.getItem(orderKey)||'{}')}catch{}all[g.name]=order;try{localStorage.setItem(orderKey,JSON.stringify(all))}catch{}};
  const applyOrder=()=>groups.forEach(g=>{const byKey=new Map(Array.from(g.list.children).map(el=>[keyOf(el),el]));getOrder(g).forEach(k=>{const el=byKey.get(k);if(el)g.list.appendChild(el)})});

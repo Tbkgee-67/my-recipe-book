@@ -578,9 +578,13 @@ renderQuickTools();
  sourdoughToolsButton.type='button';sourdoughToolsButton.className='tool-button alt';
  sourdoughToolsButton.textContent='🥖 Open Sourdough Tools';
  sourdoughToolsButton.addEventListener('click',()=>{window.location.href='./studio.html';});
+ const fermentationScheduleButton=document.createElement('button');
+ fermentationScheduleButton.type='button';fermentationScheduleButton.className='tool-button alt';
+ fermentationScheduleButton.textContent='⏱️ Fermentation Schedule';
+ fermentationScheduleButton.addEventListener('click',()=>{quickToolMode=true;showPage('fermentationSchedule');});
  const groups=[
    {name:'🥖 Baking Tools',section:'Baking',items:unique(bakingItems)},
-   {name:'🌾 Sourdough Tools',section:'Sourdough',items:[sourdoughToolsButton]},
+   {name:'🌾 Sourdough Tools',section:'Sourdough',items:[sourdoughToolsButton,fermentationScheduleButton]},
    {name:'🥩 Smoking / Curing Tools',section:'Smoking / Curing',items:unique(smokingItems)},
    {name:'🍷 Brewing Tools',section:'Brewing',items:unique(wineItems)},
    {name:'🧰 App Tools',section:'App Tools',items:unique(appItems)}

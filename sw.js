@@ -1,11 +1,11 @@
 // My Recipe Book - production service worker
-// Release marker: Meals section and section-specific category organization (2026-12-11).
+// Release marker: Sourdough Baking Studio and tracker removal (2026-12-11).
 // Bypass the browser HTTP cache when online so the first refresh gets the
 // latest GitHub Pages files; retain a Cache API fallback for offline use.
 
 const CACHE_PREFIX = "my-recipe-book-cache:";
 const SCOPE_CACHE_PREFIX = CACHE_PREFIX + new URL(self.registration.scope).pathname;
-const CACHE_NAME = SCOPE_CACHE_PREFIX + "refresh-v4-20261211-meals-categories";
+const CACHE_NAME = SCOPE_CACHE_PREFIX + "refresh-v5-20261211-sourdough-studio";
 
 self.addEventListener("install", () => {
   // Wait for the app's Update Now button before replacing the active worker.

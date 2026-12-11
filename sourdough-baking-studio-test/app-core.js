@@ -19,6 +19,23 @@
   }
   nativeSet.call(store,PREFIX+'migration_v1','done');
  }
+ // Recovery bootstrap: if this isolated test app has an empty recipe list,
+ // copy the live app's recipe data only when it is populated. Never replace
+ // a non-empty test recipe list or any existing test-only values.
+ try{
+  const recipeKey='myRecipeBook_v1';
+  const testRecipeKey=PREFIX+recipeKey;
+  const testRecipes=nativeGet.call(store,testRecipeKey);
+  const liveRecipes=nativeGet.call(store,recipeKey);
+  let testEmpty=testRecipes===null;
+  if(!testEmpty){try{const parsed=JSON.parse(testRecipes);testEmpty=Array.isArray(parsed)&&parsed.length===0}catch(e){}}
+  if(testEmpty&&liveRecipes){const parsedLive=JSON.parse(liveRecipes);if(Array.isArray(parsedLive)&&parsedLive.length){
+   nativeSet.call(store,testRecipeKey,liveRecipes);
+   ['myRecipeBook_categories_v1','myRecipeBook_deleted_recipes_v1','myRecipeBook_deleted_categories_v1','myRecipeBook_section_categories_v1'].forEach(key=>{
+    const target=PREFIX+key;if(nativeGet.call(store,target)===null){const value=nativeGet.call(store,key);if(value!==null)nativeSet.call(store,target,value)}
+   });
+  }}
+ }catch(e){}
  proto.getItem=function(key){return nativeGet.call(this,PREFIX+String(key))};
  proto.setItem=function(key,value){return nativeSet.call(this,PREFIX+String(key),value)};
  proto.removeItem=function(key){return nativeRemove.call(this,PREFIX+String(key))};

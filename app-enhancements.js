@@ -118,3 +118,29 @@ document.addEventListener('click', function(event) {
   window.scrollTo({top:0,behavior:'smooth'});
  },true);
 })();
+
+
+/* ===== reliable-home-section-card-navigation ===== */
+// Keep the four home-screen section cards responsive even if a later
+// app-core initialization step fails before its original click binding runs.
+(()=>{
+ document.addEventListener('click',event=>{
+  const card=event.target&&event.target.closest?event.target.closest('#sectionChooserPage [data-mrb-section]'):null;
+  if(!card)return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const section=card.getAttribute('data-mrb-section');
+  try{
+   if(typeof window.setMRBSection==='function'){
+    window.setMRBSection(section);
+   }else if(typeof window.showPage==='function'){
+    const status=document.getElementById('status');
+    if(status)status.textContent='The section navigation did not finish loading. Please refresh the app.';
+   }
+  }catch(error){
+   const status=document.getElementById('status');
+   if(status)status.textContent='Could not open '+section+'. Please refresh the app and try again.';
+   console.error('My Recipe Book section navigation failed:',error);
+  }
+ },true);
+})();

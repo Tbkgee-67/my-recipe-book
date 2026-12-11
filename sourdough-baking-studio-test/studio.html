@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>Sourdough Baking Studio — Test</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#1d1d1f;--panel2:#272729;--line:#343437;--gold:#c99b5e;--muted:#929297;--white:#f5f4f2;--ok:#8fbd8b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:20px 18px 14px;border-bottom:1px solid #222;position:sticky;top:0;background:#090909f2;backdrop-filter:blur(12px);z-index:3}
+.head{max-width:850px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:21px;margin:0}h1 span{color:var(--gold)}.testflag{font-size:11px;letter-spacing:.08em;color:#16110b;background:var(--gold);border-radius:20px;padding:5px 9px;font-weight:800}
+main{max-width:850px;margin:auto;padding:18px 16px 50px}.intro{color:var(--muted);margin:4px 0 18px}.tabs{display:flex;gap:8px;overflow:auto;margin:0 0 16px}.tab{border:1px solid var(--line);background:#171719;color:#ddd;padding:10px 14px;border-radius:12px;white-space:nowrap;font-weight:650}.tab.active{background:#30271e;border-color:#8b6945;color:#e0b47b}
+.card{background:var(--panel);border:1px solid #303033;border-radius:19px;padding:17px;margin:14px 0;box-shadow:0 6px 18px #0003}.card h2{font-size:20px;margin:0 0 13px}.sub{color:var(--muted);font-size:14px;margin:-5px 0 14px}
+label{display:block;color:#aaa;font-size:13px;margin-bottom:6px}.field input,.field select,.phase input,.ingredient input{width:100%;min-width:0;background:var(--panel2);color:var(--white);border:1px solid #39393d;border-radius:10px;padding:11px 12px;font:inherit}
+button{cursor:pointer;font:inherit}.goldbtn{background:var(--gold);color:#17110a;border:0;border-radius:11px;padding:11px 15px;font-weight:750}.ghost{background:#29292c;color:#eee;border:1px solid #414145;border-radius:10px;padding:9px 12px}.danger{color:#ffb0a9;border-color:#71413d}
+.weightrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.weightrow label{margin:0;font-size:16px}.weightrow input{width:150px;text-align:right;font-size:22px;font-weight:750;color:var(--gold);border:1px solid #8a6a49;background:#171719;border-radius:12px;padding:9px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 12px}
+.ingredient-head,.ingredient{display:grid;grid-template-columns:62px minmax(0,1fr) 142px 32px;gap:8px;align-items:center}.ingredient-head{color:#aaa;font-size:12px;padding:5px 3px}.ingredient{padding:9px 3px;border-bottom:1px solid #333}.pct{color:var(--gold);font-weight:750}.ingredient .name{font-size:16px;overflow-wrap:anywhere}.ingredient .grams{text-align:right;color:var(--gold);font-size:18px;font-weight:650;padding:9px 8px}.ingredient input.pctinput{padding:9px 6px;text-align:center}.ingredient input.nameinput{padding:9px}.remove{border:0;background:none;color:#aaa;font-size:20px}.addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.addrow input{flex:1;min-width:100px;background:var(--panel2);border:1px solid #444;border-radius:9px;color:#fff;padding:10px}
+.total{display:flex;justify-content:space-between;color:var(--muted);padding-top:12px}.total strong{color:var(--gold);font-size:18px}
+details{border:1px solid #333;border-radius:15px;background:#1d1d1f;margin:13px 0;overflow:hidden}summary{padding:15px 16px;font-size:18px;font-weight:700;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:"⌄";float:right;color:#aaa}.inside{padding:0 16px 16px}.costline,.phase{display:grid;grid-template-columns:minmax(0,1fr) 120px 90px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #333}.costline small{color:var(--muted)}.money{text-align:right;color:var(--gold);font-weight:700}.phase{grid-template-columns:minmax(0,1fr) 115px 75px}.phase input{text-align:right}.phase time{text-align:right;color:var(--gold);font-variant-numeric:tabular-nums}.schedule-meta{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;color:var(--muted);margin:10px 0}.schedule-meta input{background:var(--panel2);color:white;border:1px solid #444;border-radius:9px;padding:9px}.timeline{margin-top:14px}.step{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #333}.step input{accent-color:var(--gold);width:18px;height:18px}.step .stepname{flex:1}.step .when{color:var(--gold);font-variant-numeric:tabular-nums}.step.done .stepname{text-decoration:line-through;color:#8c8c90}.total-time{color:var(--muted);margin:12px 0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.note{font-size:13px;color:var(--muted);line-height:1.5}.hidden{display:none!important}.costtotal{font-size:22px;color:var(--gold);font-weight:800;margin-top:12px}.timerbox{background:#28231d;border:1px solid #70583e;border-radius:13px;padding:14px;margin-top:14px}.timerbox strong{color:#e1b77f}.timerbox .clock{font-size:28px;font-variant-numeric:tabular-nums;color:var(--gold);margin:5px 0}
+@media(max-width:520px){main{padding:14px 12px 40px}.card{padding:14px}.ingredient-head,.ingredient{grid-template-columns:47px minmax(0,1fr) 105px 24px;gap:5px}.ingredient .name{font-size:14px}.ingredient .grams{font-size:16px}.ingredient input.nameinput{font-size:13px}.phase{grid-template-columns:minmax(0,1fr) 86px 66px}.phase input{padding:9px 6px}.costline{grid-template-columns:minmax(0,1fr) 90px 72px}}
+</style>
+</head>
+<body>
+<header><div class="head"><h1>🥖 Sourdough Baking <span>Studio</span></h1><span class="testflag">TEST VERSION</span></div></header>
+<main>
+<p class="intro">A focused dough calculator and fermentation planner inspired by the layout you shared. This test page stores its settings separately from My Recipe Book.</p>
+<nav class="tabs" aria-label="Baking tools"><button class="tab active" data-tab="calculator">Dough calculator</button><button class="tab" data-tab="schedule">Fermentation schedule</button><button class="tab" data-tab="cost">Ingredient prices</button></nav>
+<section id="calculator">
+<div class="card">
+<h2>Dough formula</h2><p class="sub">Set the finished dough weight. Ingredient weights recalculate automatically from baker's percentages.</p>
+<div class="weightrow"><label for="targetWeight">Dough weight</label><input id="targetWeight" type="number" min="1" step="1" value="1000"><strong style="color:var(--gold)">g</strong></div>
+<p class="hint">Change an ingredient name or percentage to adjust the formula. Flour percentages should add up to 100%.</p>
+<div class="ingredient-head"><span>BAKER %</span><span>INGREDIENT</span><span style="text-align:right">WEIGHT</span><span></span></div>
+<div id="ingredients"></div>
+<div class="addrow"><input id="newName" placeholder="New ingredient"><input id="newPct" type="number" placeholder="%" min="0" step=".1" style="max-width:90px"><button class="ghost" id="addIngredient">＋ Add</button></div>
+<div class="total"><span>Calculated batch weight</span><strong id="batchTotal">1,000 g</strong></div>
+<p class="note">The displayed percentages are based on total flour weight, including starter as an ingredient, matching the formula style in your screenshot.</p>
+</div>
+<details open><summary>Estimated cost</summary><div class="inside"><p class="sub">Add your ingredient prices in the Ingredient prices tab to calculate batch cost.</p><div id="costBreakdown"></div><div class="costtotal" id="batchCost">$0.00</div><p class="note">Costs are estimates based on the prices you enter per kilogram.</p><button class="ghost" data-goto="cost">Manage prices in Ingredient prices ›</button></div></details>
+</section>
+<section id="schedule" class="hidden">
+<div class="card"><h2>Fermentation schedule</h2><p class="sub">Adjust each phase and set when you plan to start. Finish times update automatically.</p>
+<div class="schedule-meta"><label for="startAt" style="margin:0">▣ Start time</label><input id="startAt" type="datetime-local"></div>
+<div class="schedule-meta"><span id="totalDuration">Total: 17h 15min</span><button class="ghost" id="setNow">Now</button></div>
+<div id="phases"></div><p class="note">Tap a phase duration to adjust it. Check off each phase as you complete it.</p>
+<div class="actions"><button class="goldbtn" id="startTimer">Start live timer</button><button class="ghost" id="resetSchedule">Reset phases</button></div>
+<div class="timerbox hidden" id="timerBox"><strong>Live fermentation timer</strong><div class="clock" id="timerClock">00:00:00</div><div class="note" id="timerLabel">Timer running</div><div class="actions"><button class="ghost" id="pauseTimer">Pause</button><button class="ghost" id="stopTimer">Stop</button></div></div>
+</div>
+</section>
+<section id="cost" class="hidden">
+<div class="card"><h2>My pantry prices</h2><p class="sub">Enter the price you pay for each ingredient per kilogram. Prices are saved only in this test page.</p><div id="priceRows"></div><div class="addrow"><input id="priceName" placeholder="Ingredient name"><input id="priceValue" type="number" min="0" step=".01" placeholder="$/kg" style="max-width:110px"><button class="ghost" id="addPrice">＋ Add price</button></div><p class="note">Example: if a 2 kg bag of flour costs $8.00, enter $4.00 per kg.</p></div>
+</section>
+<p class="note" style="text-align:center;margin:24px 0 0">TEST ONLY · No live recipes, categories, or My Recipe Book settings are accessed or changed.</p>
+</main>
+<script>
+(()=>{
+'use strict';
+const KEY='sourdoughBakingStudioTest_v1';
+const defaults={
+ weight:1000,
+ ingredients:[
+  {name:'Strong Flour',pct:90},
+  {name:'Whole wheat flour',pct:10},
+  {name:'Water',pct:60},
+  {name:'Sourdough starter',pct:20},
+  {name:'Salt',pct:2}
+ ],
+ phases:[
+  {name:'Autolyse',minutes:30,done:false},
+  {name:'Bulk ferment',minutes:240,done:false},
+  {name:'Cold proof',minutes:720,done:false},
+  {name:'Baking',minutes:45,done:false}
+ ],
+ prices:{}
+};
+let state=load(),timer=null,timerEnds=0,remaining=0,paused=false;
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.ingredients)&&Array.isArray(x.phases))return {...defaults,...x}}catch(e){}return structuredClone(defaults)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){alert('Could not save test settings in this browser.')}}
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString(undefined,{maximumFractionDigits:1});
+const money=n=>new Intl.NumberFormat(undefined,{style:'currency',currency:'CAD'}).format(n||0);
+function totalPct(){return state.ingredients.reduce((s,x)=>s+Math.max(0,Number(x.pct)||0),0)}
+function grams(x){return state.weight*(Math.max(0,Number(x.pct)||0)/totalPct())}
+function renderIngredients(){
+ const host=$('ingredients');host.innerHTML='';
+ state.ingredients.forEach((item,i)=>{
+  const row=document.createElement('div');row.className='ingredient';
+  const pct=document.createElement('input');pct.className='pctinput';pct.type='number';pct.min='0';pct.step='.1';pct.value=item.pct; pct.setAttribute('aria-label',item.name+' percentage');
+  pct.addEventListener('change',()=>{item.pct=Math.max(0,Number(pct.value)||0);save();renderAll()});
+  const name=document.createElement('input');name.className='nameinput';name.value=item.name;name.setAttribute('aria-label','Ingredient name');
+  name.addEventListener('change',()=>{item.name=name.value.trim()||'Ingredient';save();renderAll()});
+  const weight=document.createElement('div');weight.className='grams';weight.textContent=fmt(grams(item))+' g';
+  const del=document.createElement('button');del.className='remove';del.textContent='×';del.title='Remove ingredient';del.addEventListener('click',()=>{state.ingredients.splice(i,1);save();renderAll()});
+  row.append(pct,name,weight,del);host.append(row);
+ });
+ $('batchTotal').textContent=fmt(state.ingredients.reduce((s,x)=>s+grams(x),0))+' g';
+}
+function renderCosts(){
+ const host=$('costBreakdown');host.innerHTML='';let total=0;
+ state.ingredients.forEach(item=>{
+  const price=Number(state.prices[item.name]||0),cost=grams(item)/1000*price;total+=cost;
+  const row=document.createElement('div');row.className='costline';
+  const name=document.createElement('span');name.textContent=item.name;
+  const qty=document.createElement('small');qty.textContent=fmt(grams(item))+' g';
+  const val=document.createElement('span');val.className='money';val.textContent=money(cost);
+  row.append(name,qty,val);host.append(row);
+ });
+ $('batchCost').textContent=money(total)+' estimated batch cost';
+}
+function renderPhases(){
+ const host=$('phases');host.innerHTML='';let cursor=new Date($('startAt').value||Date.now());
+ let total=0;
+ state.phases.forEach((p,i)=>{
+  total+=Math.max(0,Number(p.minutes)||0);
+  const row=document.createElement('div');row.className='phase';
+  const name=document.createElement('span');name.textContent=p.name;
+  const input=document.createElement('input');input.type='number';input.min='0';input.step='1';input.value=p.minutes;input.setAttribute('aria-label',p.name+' minutes');
+  input.addEventListener('change',()=>{p.minutes=Math.max(0,Number(input.value)||0);save();renderPhases()});
+  const when=document.createElement('time');cursor=new Date(cursor.getTime()+Math.max(0,Number(p.minutes)||0)*60000);when.textContent=cursor.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  row.append(name,input,when);host.append(row);
+  const step=document.createElement('label');step.className='step'+(p.done?' done':'');step.style.display='flex';
+  const check=document.createElement('input');check.type='checkbox';check.checked=!!p.done;check.addEventListener('change',()=>{p.done=check.checked;save();renderPhases()});
+  const stepName=document.createElement('span');stepName.className='stepname';stepName.textContent=p.name;
+  const stepWhen=document.createElement('span');stepWhen.className='when';stepWhen.textContent=duration(p.minutes)+' · '+when.textContent;
+  step.append(check,stepName,stepWhen);host.append(step);
+ });
+ $('totalDuration').textContent='Total: '+duration(total);
+}
+function duration(min){min=Math.max(0,Math.round(Number(min)||0));const h=Math.floor(min/60),m=min%60;return (h?h+'h ':'')+(m?m+'min':h?'':'0min')}
+function renderPrices(){
+ const host=$('priceRows');host.innerHTML='';
+ const names=[...new Set([...state.ingredients.map(x=>x.name),...Object.keys(state.prices)])];
+ names.forEach(name=>{
+  const row=document.createElement('div');row.className='costline';
+  const label=document.createElement('span');label.textContent=name;
+  const input=document.createElement('input');input.type='number';input.min='0';input.step='.01';input.placeholder='Price / kg';input.value=state.prices[name]??'';input.style.width='100%';input.style.background='#272729';input.style.color='#fff';input.style.border='1px solid #444';input.style.borderRadius='9px';input.style.padding='9px';
+  input.addEventListener('change',()=>{state.prices[name]=Math.max(0,Number(input.value)||0);save();renderCosts()});
+  const suffix=document.createElement('small');suffix.textContent='CAD / kg';
+  row.append(label,input,suffix);host.append(row);
+ });
+}
+function renderAll(){ $('targetWeight').value=state.weight;renderIngredients();renderCosts();renderPhases();renderPrices()}
+function defaultStart(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+$('targetWeight').addEventListener('change',()=>{state.weight=Math.max(1,Number($('targetWeight').value)||1);save();renderAll()});
+$('addIngredient').addEventListener('click',()=>{const name=$('newName').value.trim(),pct=Number($('newPct').value);if(!name||!Number.isFinite(pct)||pct<0)return;state.ingredients.push({name,pct});$('newName').value='';$('newPct').value='';save();renderAll()});
+$('addPrice').addEventListener('click',()=>{const name=$('priceName').value.trim(),v=Number($('priceValue').value);if(!name||!Number.isFinite(v)||v<0)return;state.prices[name]=v;$('priceName').value='';$('priceValue').value='';save();renderAll()});
+$('startAt').value=defaultStart();$('startAt').addEventListener('change',renderPhases);
+$('setNow').addEventListener('click',()=>{$('startAt').value=defaultStart();renderPhases()});
+$('resetSchedule').addEventListener('click',()=>{state.phases=defaults.phases.map(x=>({...x}));save();renderPhases()});
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===btn));['calculator','schedule','cost'].forEach(id=>$(id).classList.toggle('hidden',id!==btn.dataset.tab))}));
+document.querySelectorAll('[data-goto]').forEach(btn=>btn.addEventListener('click',()=>document.querySelector('[data-tab="'+btn.dataset.goto+'"]').click()));
+function showClock(){const sec=Math.max(0,Math.ceil((timerEnds-Date.now())/1000));$('timerClock').textContent=[Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60].map(x=>String(x).padStart(2,'0')).join(':');if(sec<=0){clearInterval(timer);timer=null;$('timerLabel').textContent='Timer complete!';try{if('Notification'in window&&Notification.permission==='granted')new Notification('Fermentation timer complete')}catch(e){};alert('Your fermentation timer is complete.');}}
+$('startTimer').addEventListener('click',()=>{if(timer)clearInterval(timer);remaining=state.phases.reduce((s,p)=>s+Number(p.minutes||0),0)*60;timerEnds=Date.now()+remaining*1000;paused=false;$('timerBox').classList.remove('hidden');$('timerLabel').textContent='Running through the full schedule';$('pauseTimer').textContent='Pause';timer=setInterval(showClock,500);showClock();if('Notification'in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{})});
+$('pauseTimer').addEventListener('click',()=>{if(!timer&&!paused)return;if(!paused){remaining=Math.max(0,Math.ceil((timerEnds-Date.now())/1000));clearInterval(timer);timer=null;paused=true;$('pauseTimer').textContent='Resume';$('timerLabel').textContent='Paused'}else{timerEnds=Date.now()+remaining*1000;paused=false;$('pauseTimer').textContent='Pause';timer=setInterval(showClock,500)}});
+$('stopTimer').addEventListener('click',()=>{if(timer)clearInterval(timer);timer=null;paused=false;$('timerBox').classList.add('hidden')});
+renderAll();
+})();
+</script>
+</body>
+</html>

@@ -833,7 +833,42 @@ async function migrateAndLoadRecipePhotos(){
  }
 }
 function save(){try{const compact=recipes.map(r=>{const x={...r};delete x.photo;return x});localStorage.setItem(K,JSON.stringify(compact));localStorage.setItem(CK,JSON.stringify(cats));localStorage.setItem(SK,$('shopText').value);scheduleDriveAutoSync();scheduleFileAutoSave();return true}catch(e){say('Could not save recipe details. Device storage may be full.',true);return false}}
-function load(){ensureSectionCategoryDefaults();const savedRaw=localStorage.getItem(K);let saved=parse(savedRaw,[]);const preview=window.__MRB_PREVIEW_BACKUP__;if((savedRaw===null||!Array.isArray(saved)||!saved.length)&&preview&&Array.isArray(preview.recipes)&&preview.recipes.length){recipes=preview.recipes.map(norm);try{if(!localStorage.getItem(CK))localStorage.setItem(CK,JSON.stringify(preview.categories||[]));if(!localStorage.getItem(DRK))localStorage.setItem(DRK,JSON.stringify(preview.deletedRecipeIds||[]));}catch(e){}}else{recipes=Array.isArray(saved)&&saved.length?saved:(savedRaw===null?defaults:[]);if(savedRaw===null){try{localStorage.setItem(K,JSON.stringify(recipes))}catch(e){}}}recipes=recipes.map(norm).map(r=>({...r,section:recipeSection(r),photo:r.photo||BUILT_IN_SAMPLE_PHOTOS[r.title]||''}));let deleted=parse(localStorage.getItem(DK),[]);if(!Array.isArray(deleted))deleted=[];const sectionCats=parse(localStorage.getItem(SECTION_CATS_BY_SECTION_KEY),{});cats=[...new Set(['All recipes','Favorites',...Object.values(sectionCats||{}).flat().filter(Boolean)])];$('shopText').value=localStorage.getItem(SK)||''}
+function classifyRecipeSection(r){
+ const cats=(r.categories||[]).map(x=>String(x).toLowerCase());
+ const text=[r.title,r.description,...cats].join(' ').toLowerCase();
+ const has=(re)=>re.test(text);
+ if(has(/\\b(mead|wine|cider|beer|homebrew|home brew|brewing|must|wort|abv|liqueur|cyser|melomel|fermenter|yeast nutrient)\\b/))return 'Brewing';
+ if(has(/\\b(smok(?:e|ed|ing)|cur(?:e|ed|ing)|charcuterie|jerky|bacon|ham|pastrami|salami|sausage|brine cure|dry cure|brisket|ribs|smoker)\\b/))return 'Smoking / Curing';
+ if(has(/\\b(sourdough|starter|starter culture|bread starter|discard recipe|sourdough discard|levain|wild yeast)\\b/))return 'Sourdough';
+ if(has(/\\b(breakfast|lunch|dinner|supper|snack|salad|soup|stew|appetizer|side dish|main course|meal|casserole|pancake|omelet|omelette|sandwich|entrée|entree)\\b/))return 'Meals';
+ if(has(/\\b(cake|cakes|pie|pies|pastry|pastries|cookie|cookies|biscuit|biscuits|muffin|muffins|dessert|desserts|pizza|bread|breads|rolls|baking|baked)\\b/))return 'Baking';
+ return ['Meals','Baking','Sourdough','Smoking / Curing','Brewing'].includes(r.section)?r.section:'Baking';
+}
+function recipeSection(r){return classifyRecipeSection(r)}
+function migrateRecipeSectionsAndCategories(){
+ const marker='myRecipeBook_section_assignment_migration_v1';
+ if(localStorage.getItem(marker)==='done')return;
+ const all=parse(localStorage.getItem(SECTION_CATS_BY_SECTION_KEY),{});
+ const valid=['Meals','Baking','Sourdough','Smoking / Curing','Brewing'];
+ valid.forEach(s=>{if(!Array.isArray(all[s]))all[s]=[]});
+ const legacy=parse(localStorage.getItem(CK),[]);
+ const categorySection=name=>{
+  const s=String(name||'').toLowerCase();
+  if(/mead|wine|cider|beer|brew|cyser|melomel/.test(s))return 'Brewing';
+  if(/smok|cur(e|ing)|beef|pork|poultry|fish|sausage|jerky|bacon|ham|cheese|ribs/.test(s))return 'Smoking / Curing';
+  if(/sourdough|starter|levain|discard/.test(s))return 'Sourdough';
+  if(/breakfast|lunch|dinner|supper|snack|salad|soup|stew|appetizer|side dish|meal|sandwich/.test(s))return 'Meals';
+  if(/bread|roll|pizza|cake|pie|pastr|cookie|dessert|biscuit|muffin|baking/.test(s))return 'Baking';
+  return '';
+ };
+ recipes=recipes.map(r=>({...r,section:classifyRecipeSection(r)}));
+ recipes.forEach(r=>{const section=r.section; (r.categories||[]).forEach(name=>{if(name&&!all[section].includes(name))all[section].push(name)})});
+ (Array.isArray(legacy)?legacy:[]).filter(x=>x&&x!=='All recipes'&&x!=='Favorites').forEach(name=>{const section=categorySection(name);if(section&&!all[section].includes(name))all[section].push(name)});
+ localStorage.setItem(SECTION_CATS_BY_SECTION_KEY,JSON.stringify(all));
+ localStorage.setItem(K,JSON.stringify(recipes.map(r=>{const x={...r};delete x.photo;return x})));
+ localStorage.setItem(marker,'done');
+}
+function load(){ensureSectionCategoryDefaults();const savedRaw=localStorage.getItem(K);let saved=parse(savedRaw,[]);const preview=window.__MRB_PREVIEW_BACKUP__;if((savedRaw===null||!Array.isArray(saved)||!saved.length)&&preview&&Array.isArray(preview.recipes)&&preview.recipes.length){recipes=preview.recipes.map(norm);try{if(!localStorage.getItem(CK))localStorage.setItem(CK,JSON.stringify(preview.categories||[]));if(!localStorage.getItem(DRK))localStorage.setItem(DRK,JSON.stringify(preview.deletedRecipeIds||[]));}catch(e){}}else{recipes=Array.isArray(saved)&&saved.length?saved:(savedRaw===null?defaults:[]);if(savedRaw===null){try{localStorage.setItem(K,JSON.stringify(recipes))}catch(e){}}}recipes=recipes.map(norm).map(r=>({...r,section:r.section||'',photo:r.photo||BUILT_IN_SAMPLE_PHOTOS[r.title]||''}));migrateRecipeSectionsAndCategories();let deleted=parse(localStorage.getItem(DK),[]);if(!Array.isArray(deleted))deleted=[];const sectionCats=parse(localStorage.getItem(SECTION_CATS_BY_SECTION_KEY),{});cats=[...new Set(['All recipes','Favorites',...Object.values(sectionCats||{}).flat().filter(Boolean)])];$('shopText').value=localStorage.getItem(SK)||''}
 function recipeSection(r){if(r&&['Meals','Baking','Sourdough','Smoking / Curing','Brewing'].includes(r.section))return r.section;const text=[r.title,r.description,...(r.categories||[])].join(' ').toLowerCase();if(/\b(mead|wine|cider|beer|homebrew|home brew|brewing|ferment(?:ation)? vessel|must|wort|abv|liqueur|cyser|melomel)\b/.test(text))return 'Brewing';if(/\b(smok(?:e|ed|ing)|cur(?:e|ed|ing)|charcuterie|jerky|bacon|ham|pastrami|salami|sausage|brine cure|dry cure|brisket|ribs)\b/.test(text))return 'Smoking / Curing';if(/\b(sourdough|starter|starter culture|bread starter|discard recipe|sourdough discard|levain|wild yeast)\b/.test(text))return 'Sourdough';if(/\b(breakfast|lunch|dinner|supper|snack|salad|soup|stew|appetizer|side dish|main course|meal|casserole|pancake|omelet|omelette|sandwich)\b/.test(text))return 'Meals';return 'Baking'}function matches(r){let q=$('search').value.toLowerCase().trim();return(!currentSection||recipeSection(r)===currentSection)&&(active==='All recipes'||active==='Favorites'&&r.favorite||categoryHasRecipe(r,active))&&(!q||[r.title,r.description,r.categories.join(' '),r.yield,r.times,r.ingredients,r.directions,r.nutrition,r.notes,r.videoLink,r.websiteLink].join(' ').toLowerCase().includes(q))}
 function categoryOptions(name){if(['All recipes','Favorites','Favorite'].includes(name)){say('This built-in category cannot be edited or deleted.');return}const choice=prompt('Hidden category options for "'+name+'":\nType R to rename, or D to delete.\nCancel to keep the category.');if(choice===null)return;const action=choice.trim().toLowerCase();if(action==='r'||action==='rename')renameCategory(name);else if(action==='d'||action==='delete')deleteCategory(name);else say('No category changes made.')}
 function orderedVisibleRecipes(){let list=recipes.filter(matches),sort=$('sort').value;list.sort((a,b)=>sort==='az'?a.title.localeCompare(b.title):sort==='old'?a.createdAt-b.createdAt:b.updatedAt-a.updatedAt);return list}

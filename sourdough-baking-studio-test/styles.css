@@ -1627,3 +1627,50 @@ body[data-mrb-theme="dark"] #sectionChooserPage .public-recipe-promo a{backgroun
  body[data-mrb-theme="dark"] #sectionChooserPage .section-choice-grid .section-choice-desc{padding:3px 7px 12px 12px!important;font-size:.82rem!important}
  body[data-mrb-theme="dark"] #sectionChooserPage .section-choice-grid .section-choice-arrow{font-size:1.6rem!important;padding-right:7px!important}
 }
+
+
+/* PUBLIC RECIPE LIBRARY — high-contrast home panel fix, Dec 11 2026.
+   Deliberately unconditional so this remains readable even before the dark-theme
+   data attribute is applied by the app script. */
+html body #sectionChooserPage .public-recipe-promo{
+  box-sizing:border-box!important;
+  background:#ffffff!important;
+  background-image:none!important;
+  color:#172333!important;
+  border:1px solid #d9e2eb!important;
+  box-shadow:0 5px 16px rgba(0,0,0,.16)!important;
+}
+html body #sectionChooserPage .public-recipe-promo h2,
+html body #sectionChooserPage .public-recipe-promo h2 *,
+html body #sectionChooserPage .public-recipe-promo strong{
+  color:#172333!important;
+  -webkit-text-fill-color:#172333!important;
+  opacity:1!important;
+}
+html body #sectionChooserPage .public-recipe-promo p{
+  color:#405367!important;
+  -webkit-text-fill-color:#405367!important;
+  opacity:1!important;
+}
+html body #sectionChooserPage .public-recipe-promo a{
+  display:inline-block!important;
+  background:#58B9B0!important;
+  color:#102333!important;
+  -webkit-text-fill-color:#102333!important;
+  border:1px solid #31968e!important;
+  font-weight:800!important;
+}
+html body #sectionChooserPage .public-recipe-promo:before{
+  color:#172333!important;
+  opacity:1!important;
+}
+@media(max-width:560px){
+  html body #sectionChooserPage .public-recipe-promo{
+    padding:18px 14px 18px 72px!important;
+    min-height:190px!important;
+  }
+  html body #sectionChooserPage .public-recipe-promo:before{
+    left:14px!important;
+    font-size:38px!important;
+  }
+}

@@ -162,7 +162,7 @@ $('detail').addEventListener('click',event=>{
 });
 function open(n){$(n).showModal()}function close(n){if(n==='detailDlg'){if('speechSynthesis'in window)speechSynthesis.cancel();clearTimeout(voiceTimer);if(voiceRecognition&&voiceListening){try{voiceRecognition.stop()}catch{}}setActiveCooking(false);}$(n).close()}$('detailDlg').addEventListener('close',()=>setActiveCooking(false));
 let quickToolMode=false;
-function showPage(which){document.body.classList.toggle('mrb-section-chooser',which==='sectionChooser');if(which==='tools'&&quickToolMode){which='recipes';quickToolMode=false;}const pages=['sectionChooser','recipes','tools','calendar','inventory','categories','starter','timer','baking','calorie','sugarNutrition','hydration','dough','measurement','cookingTemps','substitutes','pantry','shopping','bakersPct','preferment','doughTemp','abv','abvBoost','sweetness','customBrew'];pages.forEach(p=>$(p==='sectionChooser'?'sectionChooserPage':p==='recipes'?'recipesPage':p==='tools'?'toolsPage':p==='calendar'?'calendarPage':p==='inventory'?'inventoryPage':p==='categories'?'categoriesPage':p==='starter'?'starterPage':p==='timer'?'timerPage':p==='calorie'?'caloriePage':p==='sugarNutrition'?'sugarNutritionPage':p==='hydration'?'hydrationPage':p==='dough'?'doughPage':p==='measurement'?'measurementPage':p==='cookingTemps'?'cookingTempsPage':p==='substitutes'?'substitutesPage':p==='pantry'?'pantryPage':p==='shopping'?'shoppingPage':p==='bakersPct'?'bakersPctPage':p==='preferment'?'prefermentPage':p==='doughTemp'?'doughTempPage':p==='abv'?'abvPage':p==='abvBoost'?'abvBoostPage':p==='sweetness'?'sweetnessPage':p==='customBrew'?'customBrewPage':'bakingPage').classList.toggle('hidden',p!==which));if(which==='recipes'||which==='sectionChooser'){$('toolsGearBtn').textContent='⚙';$('toolsGearBtn').removeAttribute('aria-current');$('toolsGearBtn').setAttribute('aria-label','Open Tools and Settings');$('toolsGearBtn').title='Tools & Settings'}else{$('toolsGearBtn').textContent='←';$('toolsGearBtn').setAttribute('aria-current','page');$('toolsGearBtn').setAttribute('aria-label','Back to front page');$('toolsGearBtn').title='Back to front page'}if(which==='tools')$('toolsPage').dataset.currentSection=(String(currentSection||'Baking').trim());if(typeof renderQuickTools==='function')renderQuickTools();window.scrollTo({top:0,behavior:'smooth'});if(!window.__mrbHandlingDeviceBack){try{history.pushState({mrbPage:which},'',location.pathname+location.search)}catch(e){}}}
+function showPage(which){document.body.classList.toggle('mrb-section-chooser',which==='sectionChooser');if(which==='tools'&&quickToolMode){which='recipes';quickToolMode=false;}const pages=['sectionChooser','recipes','tools','calendar','inventory','categories','timer','baking','calorie','sugarNutrition','hydration','dough','measurement','cookingTemps','substitutes','pantry','shopping','bakersPct','preferment','doughTemp','abv','abvBoost','sweetness','customBrew'];pages.forEach(p=>$(p==='sectionChooser'?'sectionChooserPage':p==='recipes'?'recipesPage':p==='tools'?'toolsPage':p==='calendar'?'calendarPage':p==='inventory'?'inventoryPage':p==='categories'?'categoriesPage':p==='timer'?'timerPage':p==='calorie'?'caloriePage':p==='sugarNutrition'?'sugarNutritionPage':p==='hydration'?'hydrationPage':p==='dough'?'doughPage':p==='measurement'?'measurementPage':p==='cookingTemps'?'cookingTempsPage':p==='substitutes'?'substitutesPage':p==='pantry'?'pantryPage':p==='shopping'?'shoppingPage':p==='bakersPct'?'bakersPctPage':p==='preferment'?'prefermentPage':p==='doughTemp'?'doughTempPage':p==='abv'?'abvPage':p==='abvBoost'?'abvBoostPage':p==='sweetness'?'sweetnessPage':p==='customBrew'?'customBrewPage':'bakingPage').classList.toggle('hidden',p!==which));if(which==='recipes'||which==='sectionChooser'){$('toolsGearBtn').textContent='⚙';$('toolsGearBtn').removeAttribute('aria-current');$('toolsGearBtn').setAttribute('aria-label','Open Tools and Settings');$('toolsGearBtn').title='Tools & Settings'}else{$('toolsGearBtn').textContent='←';$('toolsGearBtn').setAttribute('aria-current','page');$('toolsGearBtn').setAttribute('aria-label','Back to front page');$('toolsGearBtn').title='Back to front page'}if(which==='tools')$('toolsPage').dataset.currentSection=(String(currentSection||'Baking').trim());if(typeof renderQuickTools==='function')renderQuickTools();window.scrollTo({top:0,behavior:'smooth'});if(!window.__mrbHandlingDeviceBack){try{history.pushState({mrbPage:which},'',location.pathname+location.search)}catch(e){}}}
 function chooseMRBSection(section){currentSection=section;active='All recipes';cats=[...new Set(['All recipes','Favorites',...getSectionCustomCategories(section)])];render();if(typeof renderQuickTools==='function')renderQuickTools();showPage('recipes');}
 function showMRBSectionChooser(){showPage('sectionChooser');}
 window.setMRBSection=chooseMRBSection;window.showMRBSectionChooser=showMRBSectionChooser;
@@ -267,7 +267,6 @@ $('openCategoryManagerBtn').onclick=startCategoryManager;
 
 $('toolsGearBtn').onclick=()=>{if(!$('toolsPage').classList.contains('hidden'))showPage(currentSection?'recipes':'sectionChooser');else showPage('tools')};$('switchSectionBtn').onclick=showMRBSectionChooser;document.querySelectorAll('[data-mrb-section]').forEach(btn=>btn.addEventListener('click',()=>chooseMRBSection(btn.dataset.mrbSection)));
 $('appToolsBackBtn').onclick=()=>showPage(currentSection?'recipes':'sectionChooser');
-$('quickStarterBtn').onclick=()=>showPage('starter');
 
 $('quickTimerBtn').onclick=()=>showPage('timer');
 $('openCalorieCalculatorMenuBtn').onclick=()=>showPage('calorie');
@@ -327,8 +326,6 @@ $('openSubstitutesMenuBtn').onclick=()=>{showPage('substitutes');$('substituteSe
 $('substitutesBackBtn').onclick=()=>showPage('tools');
 $('openPantryMenuBtn').onclick=()=>{showPage('pantry');$('pantryIngredients').focus()};
 $('pantryBackBtn').onclick=()=>showPage('tools');
-if($('openStarterMenuBtn'))$('openStarterMenuBtn').onclick=()=>showPage('starter');
-$('starterBackBtn').onclick=()=>showPage('tools');
 $('timerBackBtn').onclick=()=>showPage('tools');
 $('bakingBackBtn').onclick=()=>showPage('tools');
 $('hydrationBackBtn').onclick=()=>showPage('tools');
@@ -342,7 +339,6 @@ const QUICK_TOOL_ITEMS=[
  {id:'bakersPct',label:'⚖️ Baker’s Percentage Calculator',page:'bakersPct',group:'Baking Tools'},
  {id:'preferment',label:'🥣 Preferment Calculator',page:'preferment',group:'Baking Tools'},
  {id:'doughTemp',label:'🌡️ Dough Temperature Calculator',page:'doughTemp',group:'Baking Tools'},
- {id:'starter',label:'🌾 Sourdough Starter Tracker',page:'starter',group:'Baking Tools'},
  {id:'timer',label:'⏱️ Baking Timer',page:'timer',group:'Baking Tools'},
  {id:'calendar',label:'📅 Recipe Calendar & Daily Tasks',page:'calendar',group:'Baking Tools'},
  {id:'calorie',label:'🥗 Calorie Calculator',page:'calorie',group:'Baking Tools'},
@@ -392,10 +388,10 @@ function getQuickToolSelection(scope=getQuickToolsScope()){
    if(localStorage.getItem(QUICK_TOOLS_DOUGH_DEFAULT_MIGRATION)!=='done'){if(!v.includes('dough'))v.push('dough');localStorage.setItem(QUICK_TOOLS_DOUGH_DEFAULT_MIGRATION,'done');}
    if(localStorage.getItem(QUICK_TOOLS_SUGAR_MIGRATION)!=='done'){if(!v.includes('sugarNutrition'))v.push('sugarNutrition');localStorage.setItem(QUICK_TOOLS_SUGAR_MIGRATION,'done');}
   }
-  v=v.filter(id=>id!=='preservation'&&id!=='family');
+  v=v.filter(id=>id!=='preservation'&&id!=='family'&&id!=='starter');
   localStorage.setItem(key,JSON.stringify(v));
   return v;
- }catch{return ['drycure','starter','hydration','dough','sugarNutrition'];}
+ }catch{return ['drycure','hydration','dough','sugarNutrition'];}
 }
 function saveQuickToolSelection(ids,scope=getQuickToolsScope()){
  try{localStorage.setItem(getQuickToolsStorageKey(scope),JSON.stringify(ids));if(scope==='startup')localStorage.setItem(QUICK_TOOLS_DOUGH_DEFAULT_MIGRATION,'done');}catch{}

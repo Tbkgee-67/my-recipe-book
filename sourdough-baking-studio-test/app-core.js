@@ -539,8 +539,13 @@ renderQuickTools();
  }
  const unique=items=>items.filter((el,i,a)=>a.indexOf(el)===i);
  const dryCureButton=document.createElement('button');dryCureButton.type='button';dryCureButton.className='tool-button alt';dryCureButton.textContent='🥩 Dry Cure Calculator';dryCureButton.addEventListener('click',()=>showPage('baking'));smokingItems.unshift(dryCureButton);
+ const sourdoughToolsButton=document.createElement('button');
+ sourdoughToolsButton.type='button';sourdoughToolsButton.className='tool-button alt';
+ sourdoughToolsButton.textContent='🥖 Open Sourdough Tools';
+ sourdoughToolsButton.addEventListener('click',()=>{window.location.href='./studio.html';});
  const groups=[
    {name:'🥖 Baking Tools',section:'Baking',items:unique(bakingItems)},
+   {name:'🌾 Sourdough Tools',section:'Sourdough',items:[sourdoughToolsButton]},
    {name:'🥩 Smoking / Curing Tools',section:'Smoking / Curing',items:unique(smokingItems)},
    {name:'🍷 Brewing Tools',section:'Brewing',items:unique(wineItems)},
    {name:'🧰 App Tools',section:'App Tools',items:unique(appItems)}

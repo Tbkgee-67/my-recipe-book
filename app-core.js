@@ -154,13 +154,17 @@ async function setActiveCooking(on){
 }
 // Listen on the permanent recipe container so the control keeps working
 // even though the recipe contents (including the button) are rebuilt each time.
-$('detail').addEventListener('click',event=>{
+const recipeDetailHost=$('detail');
+if(recipeDetailHost)recipeDetailHost.addEventListener('click',event=>{
  const button=event.target.closest('#activeCookingBtn');
  if(!button)return;
  event.preventDefault();
  setActiveCooking(!activeCooking);
 });
-function open(n){$(n).showModal()}function close(n){if(n==='detailDlg'){if('speechSynthesis'in window)speechSynthesis.cancel();clearTimeout(voiceTimer);if(voiceRecognition&&voiceListening){try{voiceRecognition.stop()}catch{}}setActiveCooking(false);}$(n).close()}$('detailDlg').addEventListener('close',()=>setActiveCooking(false));
+function open(n){const element=$(n);if(element&&typeof element.showModal==='function')element.showModal()}
+function close(n){const element=$(n);if(!element)return;if(n==='detailDlg'){if('speechSynthesis'in window)speechSynthesis.cancel();clearTimeout(voiceTimer);if(voiceRecognition&&voiceListening){try{voiceRecognition.stop()}catch{}}setActiveCooking(false);}if(typeof element.close==='function')element.close()}
+const recipeDetailDialog=$('detailDlg');
+if(recipeDetailDialog)recipeDetailDialog.addEventListener('close',()=>setActiveCooking(false));
 let quickToolMode=false;
 function showPage(which){document.body.classList.toggle('mrb-section-chooser',which==='sectionChooser');if(which==='tools'&&quickToolMode){which='recipes';quickToolMode=false;}const pages=['sectionChooser','recipes','tools','calendar','inventory','categories','timer','baking','calorie','sugarNutrition','hydration','dough','measurement','cookingTemps','substitutes','pantry','shopping','bakersPct','preferment','doughTemp','abv','abvBoost','sweetness','customBrew'];pages.forEach(p=>$(p==='sectionChooser'?'sectionChooserPage':p==='recipes'?'recipesPage':p==='tools'?'toolsPage':p==='calendar'?'calendarPage':p==='inventory'?'inventoryPage':p==='categories'?'categoriesPage':p==='timer'?'timerPage':p==='calorie'?'caloriePage':p==='sugarNutrition'?'sugarNutritionPage':p==='hydration'?'hydrationPage':p==='dough'?'doughPage':p==='measurement'?'measurementPage':p==='cookingTemps'?'cookingTempsPage':p==='substitutes'?'substitutesPage':p==='pantry'?'pantryPage':p==='shopping'?'shoppingPage':p==='bakersPct'?'bakersPctPage':p==='preferment'?'prefermentPage':p==='doughTemp'?'doughTempPage':p==='abv'?'abvPage':p==='abvBoost'?'abvBoostPage':p==='sweetness'?'sweetnessPage':p==='customBrew'?'customBrewPage':'bakingPage').classList.toggle('hidden',p!==which));if(which==='recipes'||which==='sectionChooser'){$('toolsGearBtn').textContent='⚙';$('toolsGearBtn').removeAttribute('aria-current');$('toolsGearBtn').setAttribute('aria-label','Open Tools and Settings');$('toolsGearBtn').title='Tools & Settings'}else{$('toolsGearBtn').textContent='←';$('toolsGearBtn').setAttribute('aria-current','page');$('toolsGearBtn').setAttribute('aria-label','Back to front page');$('toolsGearBtn').title='Back to front page'}if(which==='tools')$('toolsPage').dataset.currentSection=(String(currentSection||'Baking').trim());if(typeof renderQuickTools==='function')renderQuickTools();window.scrollTo({top:0,behavior:'smooth'});if(!window.__mrbHandlingDeviceBack){try{history.pushState({mrbPage:which},'',location.pathname+location.search)}catch(e){}}}
 function chooseMRBSection(section){currentSection=section;active='All recipes';cats=[...new Set(['All recipes','Favorites',...getSectionCustomCategories(section)])];render();if(typeof renderQuickTools==='function')renderQuickTools();showPage('recipes');}
@@ -1160,7 +1164,11 @@ $('voiceListenBtn').onclick=startVoiceRecognition;$('voiceReadIngredientsBtn').o
 function updateRecipeSwipeNav(){const list=orderedVisibleRecipes(),i=list.findIndex(x=>x.id===detailId);$('recipeSwipeCount').textContent=i<0?'Not in current list':`${i+1} of ${list.length}`;$('prevRecipeBtn').disabled=i<=0;$('nextRecipeBtn').disabled=i<0||i>=list.length-1;$('prevRecipeBtn').style.opacity=i<=0?'.45':'1';$('nextRecipeBtn').style.opacity=i<0||i>=list.length-1?'.45':'1'}
 function stepRecipe(direction){const list=orderedVisibleRecipes(),i=list.findIndex(x=>x.id===detailId),next=list[i+direction];if(next)view(next.id)}
 $('prevRecipeBtn').onclick=()=>stepRecipe(-1);$('nextRecipeBtn').onclick=()=>stepRecipe(1);
-let recipeTouchStart=null;$('detail').addEventListener('touchstart',e=>{if(e.touches.length===1)recipeTouchStart={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});$('detail').addEventListener('touchend',e=>{if(!recipeTouchStart||!$('detailDlg').open)return;const dx=e.changedTouches[0].clientX-recipeTouchStart.x,dy=e.changedTouches[0].clientY-recipeTouchStart.y;recipeTouchStart=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.25)stepRecipe(dx<0?1:-1)},{passive:true});
+let recipeTouchStart=null;
+if(recipeDetailHost){
+ recipeDetailHost.addEventListener('touchstart',e=>{if(e.touches.length===1)recipeTouchStart={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
+ recipeDetailHost.addEventListener('touchend',e=>{if(!recipeTouchStart||!recipeDetailDialog?.open)return;const dx=e.changedTouches[0].clientX-recipeTouchStart.x,dy=e.changedTouches[0].clientY-recipeTouchStart.y;recipeTouchStart=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.25)stepRecipe(dx<0?1:-1)},{passive:true});
+}
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.view)view(b.dataset.view);if(b.dataset.pantryView)view(b.dataset.pantryView);if(b.dataset.edit)edit(b.dataset.edit);if(b.dataset.fav)favorite(b.dataset.fav)});
 function favorite(rid){let r=recipes.find(x=>x.id===rid);if(!r)return;r.favorite=!r.favorite;r.updatedAt=Date.now();save();render();if(detailId===rid&&$('detailDlg').open)view(rid)}
 $('addBtn').onclick=()=>edit();$('sectionAddRecipeBtn').onclick=()=>edit();$('closeEditor').onclick=$('cancelEditor').onclick=()=>close('editor');$('closeDetail').onclick=()=>close('detailDlg');document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&activeCooking&&$('detailDlg').open&&!cookingWakeLock)setActiveCooking(true)});$('editBtn').onclick=()=>{let x=detailId;close('detailDlg');edit(x)};$('favBtn').onclick=()=>favorite(detailId);

@@ -31,9 +31,14 @@
   if(!testEmpty){try{const parsed=JSON.parse(testRecipes);testEmpty=Array.isArray(parsed)&&parsed.length===0}catch(e){}}
   if(testEmpty&&liveRecipes){const parsedLive=JSON.parse(liveRecipes);if(Array.isArray(parsedLive)&&parsedLive.length){
    nativeSet.call(store,testRecipeKey,liveRecipes);
-   ['myRecipeBook_categories_v1','myRecipeBook_deleted_recipes_v1','myRecipeBook_deleted_categories_v1','myRecipeBook_section_categories_v1'].forEach(key=>{
-    const target=PREFIX+key;if(nativeGet.call(store,target)===null){const value=nativeGet.call(store,key);if(value!==null)nativeSet.call(store,target,value)}
-   });
+   const sourceLength=store.length;
+   for(let i=0;i<sourceLength;i++){
+    const key=nativeKey.call(store,i);
+    if(key&&!key.startsWith(PREFIX)){
+     const target=PREFIX+key;
+     if(nativeGet.call(store,target)===null){const value=nativeGet.call(store,key);if(value!==null)nativeSet.call(store,target,value)}
+    }
+   }
   }}
  }catch(e){}
  proto.getItem=function(key){return nativeGet.call(this,PREFIX+String(key))};

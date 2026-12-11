@@ -837,11 +837,11 @@ function classifyRecipeSection(r){
  const cats=(r.categories||[]).map(x=>String(x).toLowerCase());
  const text=[r.title,r.description,...cats].join(' ').toLowerCase();
  const has=(re)=>re.test(text);
- if(has(/\\b(mead|wine|cider|beer|homebrew|home brew|brewing|must|wort|abv|liqueur|cyser|melomel|fermenter|yeast nutrient)\\b/))return 'Brewing';
- if(has(/\\b(smok(?:e|ed|ing)|cur(?:e|ed|ing)|charcuterie|jerky|bacon|ham|pastrami|salami|sausage|brine cure|dry cure|brisket|ribs|smoker)\\b/))return 'Smoking / Curing';
- if(has(/\\b(sourdough|starter|starter culture|bread starter|discard recipe|sourdough discard|levain|wild yeast)\\b/))return 'Sourdough';
- if(has(/\\b(breakfast|lunch|dinner|supper|snack|salad|soup|stew|appetizer|side dish|main course|meal|casserole|pancake|omelet|omelette|sandwich|entrée|entree)\\b/))return 'Meals';
- if(has(/\\b(cake|cakes|pie|pies|pastry|pastries|cookie|cookies|biscuit|biscuits|muffin|muffins|dessert|desserts|pizza|bread|breads|rolls|baking|baked)\\b/))return 'Baking';
+ if(has(/\b(mead|wine|cider|beer|homebrew|home brew|brewing|must|wort|abv|liqueur|cyser|melomel|fermenter|yeast nutrient)\b/))return 'Brewing';
+ if(has(/\b(smok(?:e|ed|ing)|cur(?:e|ed|ing)|charcuterie|jerky|bacon|ham|pastrami|salami|sausage|brine cure|dry cure|brisket|ribs|smoker)\b/))return 'Smoking / Curing';
+ if(has(/\b(sourdough|starter|starter culture|bread starter|discard recipe|sourdough discard|levain|wild yeast)\b/))return 'Sourdough';
+ if(has(/\b(breakfast|lunch|dinner|supper|snack|salad|soup|stew|appetizer|side dish|main course|meal|casserole|pancake|omelet|omelette|sandwich|entrée|entree)\b/))return 'Meals';
+ if(has(/\b(cake|cakes|pie|pies|pastry|pastries|cookie|cookies|biscuit|biscuits|muffin|muffins|dessert|desserts|pizza|bread|breads|rolls|baking|baked)\b/))return 'Baking';
  return ['Meals','Baking','Sourdough','Smoking / Curing','Brewing'].includes(r.section)?r.section:'Baking';
 }
 function recipeSection(r){return classifyRecipeSection(r)}

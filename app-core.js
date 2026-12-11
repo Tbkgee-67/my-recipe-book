@@ -5,27 +5,6 @@
  * Keep this file loaded after app-core.js and app-tools.js as applicable.
  */
 
-/* TEST APP STORAGE ISOLATION — keep this repository separate from the Live app on the same GitHub Pages origin. */
-(()=>{
- const PREFIX='__mrb_test__::',store=window.localStorage,proto=Storage.prototype;
- const nativeGet=proto.getItem,nativeSet=proto.setItem,nativeRemove=proto.removeItem,nativeKey=proto.key,nativeClear=proto.clear;
- if(nativeGet.call(store,PREFIX+'migration_v1')!=='done'){
-  for(let i=0;i<store.length;i++){
-   const key=nativeKey.call(store,i);
-   if(key&&!key.startsWith(PREFIX)){
-    const value=nativeGet.call(store,key);
-    if(value!==null)nativeSet.call(store,PREFIX+key,value);
-   }
-  }
-  nativeSet.call(store,PREFIX+'migration_v1','done');
- }
- proto.getItem=function(key){return nativeGet.call(this,PREFIX+String(key))};
- proto.setItem=function(key,value){return nativeSet.call(this,PREFIX+String(key),value)};
- proto.removeItem=function(key){return nativeRemove.call(this,PREFIX+String(key))};
- proto.key=function(index){const key=nativeKey.call(this,index);return key&&key.startsWith(PREFIX)?key.slice(PREFIX.length):null};
- proto.clear=function(){const keys=[];for(let i=0;i<this.length;i++){const key=nativeKey.call(this,i);if(key&&key.startsWith(PREFIX))keys.push(key)}keys.forEach(key=>nativeRemove.call(this,key))};
-})();
-
 /* ===== original line 1252 (original line 1252) ===== */
 try{window.__MRB_PREVIEW_BACKUP__=JSON.parse(document.getElementById("mrb-preview-backup").textContent)}catch(e){window.__MRB_PREVIEW_BACKUP__=null}
 

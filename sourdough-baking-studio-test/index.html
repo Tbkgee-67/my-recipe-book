@@ -65,20 +65,30 @@
   text-shadow: 0 1px 2px #0009 !important;
 }
 </style>
-<style id="sourdough-studio-test-card-v2">
-/* Match the three existing section cards, including the dark-theme override. */
+<style id="sourdough-studio-test-card-v3">
+/* High-contrast Studio card; keep the same split-card layout as the other sections. */
 .section-choice-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .sourdough-photo{background-image:linear-gradient(135deg,#b88750,#f2d9a2 48%,#8c5d35)}
 .section-choice.studio-choice,
 body[data-mrb-theme="dark"] .section-choice.studio-choice{
  background:#d99b13!important;
  color:#21170d!important;
- border-color:#d9a64c!important;
+ border:1px solid #f0bd4d!important;
+ box-shadow:0 5px 18px rgba(0,0,0,.22);
 }
 .section-choice.studio-choice .section-choice-title,
-body[data-mrb-theme="dark"] .section-choice.studio-choice .section-choice-title{color:#21170d!important}
+body[data-mrb-theme="dark"] .section-choice.studio-choice .section-choice-title{
+ color:#21170d!important;
+ font-size:1.25rem;
+ line-height:1.25;
+}
 .section-choice.studio-choice .section-choice-desc,
-body[data-mrb-theme="dark"] .section-choice.studio-choice .section-choice-desc{color:#f3dfb7!important}
+body[data-mrb-theme="dark"] .section-choice.studio-choice .section-choice-desc{
+ color:#35220a!important;
+ font-size:.95rem;
+ font-weight:600;
+ line-height:1.5;
+}
 .studio-choice:hover{filter:brightness(1.06)}
 @media(max-width:900px){.section-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.section-choice-grid{grid-template-columns:1fr}}

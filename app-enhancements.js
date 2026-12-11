@@ -87,3 +87,32 @@ document.addEventListener('click', function(event) {
  }
 })();
 
+
+/* ===== reliable-tools-gear-navigation ===== */
+(()=>{
+ const button=document.getElementById('toolsGearBtn');
+ if(!button||button.dataset.reliableToolsNavigation==='1')return;
+ button.dataset.reliableToolsNavigation='1';
+ document.addEventListener('click',event=>{
+  const target=event.target&&event.target.closest?event.target.closest('#toolsGearBtn'):null;
+  if(!target)return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const tools=document.getElementById('toolsPage');
+  if(!tools)return;
+  const opening=tools.classList.contains('hidden');
+  document.querySelectorAll('main > .app-page').forEach(page=>page.classList.add('hidden'));
+  if(opening){
+   tools.classList.remove('hidden');
+   tools.dataset.currentSection=String(window.currentSection||'Baking');
+   target.textContent='←';target.setAttribute('aria-label','Back to front page');target.title='Back to front page';
+   document.body.classList.remove('mrb-section-chooser');
+  }else{
+   const destination=document.getElementById(window.currentSection?'recipesPage':'sectionChooserPage');
+   if(destination)destination.classList.remove('hidden');
+   target.textContent='⚙';target.setAttribute('aria-label','Open Tools and Settings');target.title='Tools & Settings';
+   document.body.classList.toggle('mrb-section-chooser',!window.currentSection);
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+ },true);
+})();

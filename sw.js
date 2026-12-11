@@ -1,11 +1,11 @@
 // My Recipe Book - production service worker
-// Release marker: Expandable Tools sections (2026-12-11).
+// Release marker: Restore missing section categories (2026-12-05).
 // Bypass the browser HTTP cache when online so the first refresh gets the
 // latest GitHub Pages files; retain a Cache API fallback for offline use.
 
 const CACHE_PREFIX = "my-recipe-book-cache:";
 const SCOPE_CACHE_PREFIX = CACHE_PREFIX + new URL(self.registration.scope).pathname;
-const CACHE_NAME = SCOPE_CACHE_PREFIX + "refresh-v12-20261211-safe-storage-recovery";
+const CACHE_NAME = SCOPE_CACHE_PREFIX + "refresh-v3-20261205-categories";
 
 self.addEventListener("install", () => {
   // Wait for the app's Update Now button before replacing the active worker.

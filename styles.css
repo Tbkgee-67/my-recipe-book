@@ -264,9 +264,6 @@ img{max-width:100%;height:auto}
 /* Distinct, high-contrast section headers and panels on the Tools page. */
 #toolsPage .tools-direct-group{margin:18px 0 22px;padding:12px;border:2px solid;border-radius:15px;box-shadow:0 3px 12px #00000012}
 #toolsPage .tools-direct-heading{margin:0 0 12px;padding:12px 14px;border-radius:9px;font-size:1.12rem;font-weight:850;letter-spacing:.02em}
-#toolsPage button.tools-direct-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none;font-family:inherit;line-height:1.35}
-#toolsPage button.tools-direct-heading:focus-visible{outline:3px solid #ffe08a;outline-offset:3px}
-#toolsPage .tools-direct-indicator{font-size:1.25rem;font-weight:900;flex:0 0 auto;line-height:1}
 #toolsPage .tools-direct-group-0{border-color:#6d8d4c;background:#f2f7ed}
 #toolsPage .tools-direct-group-0 .tools-direct-heading{background:#dcebcf;color:#263d1d;border-left:7px solid #587b37}
 #toolsPage .tools-direct-group-1{border-color:#b58a43;background:#fff8eb}
@@ -1247,13 +1244,12 @@ body[data-mrb-theme="light"] .head-actions #quickToolsDropdown[open] > summary {
 /* Keep the Tools & Settings sprocket visible on the opening page. */
 #sectionChooserPage{max-width:980px;margin:0 auto;padding:clamp(18px,4vw,38px) 14px 32px}
 .section-welcome{text-align:center;margin:10px 0 24px}.section-welcome h1{font-size:clamp(1.6rem,4vw,2.25rem);margin:0 0 8px}.section-welcome p{margin:0;color:var(--muted,#777)}
-.section-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}
+.section-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .section-choice{display:flex;flex-direction:column;align-items:stretch;text-align:left;overflow:hidden;padding:0!important;border:1px solid var(--line)!important;border-radius:18px!important;background:var(--panel)!important;color:var(--ink)!important;box-shadow:0 5px 16px rgba(0,0,0,.10);min-width:0;white-space:normal}
 .section-choice-photo{display:block;width:100%;aspect-ratio:16/9;background-size:cover;background-position:center}
-.meals-photo{background-image:url("https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=85");background-position:center 50%}
-.baking-photo{background-image:url("https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=85");background-position:center 52%}
-.smoking-photo{background-image:url("https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=85");background-position:center 55%}
-.brewing-photo{background-image:url("https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=1200&q=85");background-position:center 50%}
+.baking-photo{background-image:linear-gradient(135deg,#b88750,#f2d9a2 48%,#8c5d35)}
+.smoking-photo{background-image:linear-gradient(135deg,#65402e,#bd7850 52%,#e2b57c)}
+.brewing-photo{background-image:linear-gradient(135deg,#563a26,#a56e3d 50%,#d7ae70)}
 .section-choice-title{font-size:1.3rem;font-weight:800;padding:14px 15px 4px}.section-choice-desc{font-size:.92rem;font-weight:500;line-height:1.45;padding:0 15px 17px;color:var(--muted,#777)}
 .section-choice:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 body[data-mrb-theme="dark"] .section-choice{background:#30251d!important;color:#f6e8c4!important;border-color:#796344!important}

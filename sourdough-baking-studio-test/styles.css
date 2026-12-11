@@ -1248,7 +1248,7 @@ body[data-mrb-theme="light"] .head-actions #quickToolsDropdown[open] > summary {
 .section-choice{display:flex;flex-direction:column;align-items:stretch;text-align:left;overflow:hidden;padding:0!important;border:1px solid var(--line)!important;border-radius:18px!important;background:var(--panel)!important;color:var(--ink)!important;box-shadow:0 5px 16px rgba(0,0,0,.10);min-width:0;white-space:normal}
 .section-choice-photo{display:block;width:100%;aspect-ratio:16/9;background-size:cover;background-position:center}
 .baking-photo{background-image:url("https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=85");background-position:center 52%}
-.sourdough-photo{background-image:url("https://images.unsplash.com/photo-1585478259715-876acc5be8eb?auto=format&fit=crop&w=1200&q=85");background-position:center 52%}
+.sourdough-photo{background-image:url("https://flourandfermentatelier.com/images/sourdough-new.png");background-position:center 52%}
 .smoking-photo{background-image:url("https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=85");background-position:center 55%}
 .brewing-photo{background-image:url("https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=1200&q=85");background-position:center 50%}
 .section-choice-title{font-size:1.3rem;font-weight:800;padding:14px 15px 4px}.section-choice-desc{font-size:.92rem;font-weight:500;line-height:1.45;padding:0 15px 17px;color:var(--muted,#777)}

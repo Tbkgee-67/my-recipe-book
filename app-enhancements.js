@@ -101,17 +101,19 @@ document.addEventListener('click', function(event) {
   const tools=document.getElementById('toolsPage');
   if(!tools)return;
   const opening=tools.classList.contains('hidden');
+  const recipes=document.getElementById('recipesPage');
+  const chooser=document.getElementById('sectionChooserPage');
+  if(opening)tools.dataset.returnPage=recipes&&!recipes.classList.contains('hidden')?'recipesPage':'sectionChooserPage';
   document.querySelectorAll('main > .app-page').forEach(page=>page.classList.add('hidden'));
   if(opening){
    tools.classList.remove('hidden');
-   tools.dataset.currentSection=String(window.currentSection||'Baking');
    target.textContent='←';target.setAttribute('aria-label','Back to front page');target.title='Back to front page';
    document.body.classList.remove('mrb-section-chooser');
   }else{
-   const destination=document.getElementById(window.currentSection?'recipesPage':'sectionChooserPage');
+   const destination=document.getElementById(tools.dataset.returnPage||'sectionChooserPage');
    if(destination)destination.classList.remove('hidden');
    target.textContent='⚙';target.setAttribute('aria-label','Open Tools and Settings');target.title='Tools & Settings';
-   document.body.classList.toggle('mrb-section-chooser',!window.currentSection);
+   document.body.classList.toggle('mrb-section-chooser',!destination||destination===chooser);
   }
   window.scrollTo({top:0,behavior:'smooth'});
  },true);

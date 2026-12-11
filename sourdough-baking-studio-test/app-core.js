@@ -374,7 +374,7 @@ const QUICK_TOOL_ITEMS=[
  {id:'bakersPct',label:'⚖️ Baker’s Percentage Calculator',page:'bakersPct',group:'Baking Tools'},
  {id:'preferment',label:'🥣 Preferment Calculator',page:'preferment',group:'Baking Tools'},
  {id:'doughTemp',label:'🌡️ Dough Temperature Calculator',page:'doughTemp',group:'Baking Tools'},
- {id:'starter',label:'🌾 Sourdough Starter Tracker',page:'starter',group:'Baking Tools'},
+ {id:'fermentationSchedule',label:'⏱️ Fermentation Schedule',page:'fermentationSchedule',group:'Sourdough Tools'},
  {id:'timer',label:'⏱️ Baking Timer',page:'timer',group:'Baking Tools'},
  {id:'calendar',label:'📅 Recipe Calendar & Daily Tasks',page:'calendar',group:'Baking Tools'},
  {id:'calorie',label:'🥗 Calorie Calculator',page:'calorie',group:'Baking Tools'},
@@ -413,13 +413,16 @@ function getQuickToolSelection(scope=getQuickToolsScope()){
   // with only tools relevant to that section, then can be customized separately.
   if(raw===null&&scope!=='startup'){
    const base=getQuickToolSelection('startup');
-   const group=scope==='meals'?'Meal Tools':scope==='smoking'?'Smoking / Curing Tools':scope==='brewing'?'Brewing Tools':'Baking Tools';
+   const group=scope==='meals'?'Meal Tools':scope==='sourdough'?'Sourdough Tools':scope==='smoking'?'Smoking / Curing Tools':scope==='brewing'?'Brewing Tools':'Baking Tools';
    const initial=base.filter(id=>{const item=QUICK_TOOL_ITEMS.find(x=>x.id===id);return item&&(item.group===group||item.group==='App Tools');});
    localStorage.setItem(key,JSON.stringify(initial));
    return initial;
   }
   let v=raw?JSON.parse(raw):null;
-  if(!Array.isArray(v))v=['drycure','starter','hydration','dough'];
+  if(!Array.isArray(v))v=['drycure','fermentationSchedule','hydration','dough'];
+  // Replace the retired Starter Tracker shortcut with the new schedule page.
+  v=v.map(id=>id==='starter'?'fermentationSchedule':id);
+  if(scope==='sourdough'&&!v.includes('fermentationSchedule'))v.push('fermentationSchedule');
   if(scope==='startup'){
    if(localStorage.getItem(QUICK_TOOLS_DOUGH_DEFAULT_MIGRATION)!=='done'){if(!v.includes('dough'))v.push('dough');localStorage.setItem(QUICK_TOOLS_DOUGH_DEFAULT_MIGRATION,'done');}
    if(localStorage.getItem(QUICK_TOOLS_SUGAR_MIGRATION)!=='done'){if(!v.includes('sugarNutrition'))v.push('sugarNutrition');localStorage.setItem(QUICK_TOOLS_SUGAR_MIGRATION,'done');}
@@ -1783,7 +1786,7 @@ document.querySelectorAll('[data-tool-back]').forEach(btn=>btn.addEventListener(
  host.querySelectorAll('[data-fs-minutes]').forEach((x,i)=>{if(Array.isArray(state.minutes)&&Number.isFinite(state.minutes[i]))x.value=state.minutes[i]});
  host.querySelectorAll('[data-fs-done]').forEach((x,i)=>x.checked=!!(state.done&&state.done[i]));
  host.addEventListener('input',render);host.addEventListener('change',render);$('fsStartTime').addEventListener('change',render);render();
- $('openFermentationScheduleBtn').onclick=()=>{showPage('fermentationSchedule');render()};
+ const openSchedule=$('openFermentationScheduleBtn');if(openSchedule)openSchedule.onclick=()=>{showPage('fermentationSchedule');render()};
  $('fermentationScheduleBackBtn').onclick=()=>showPage(currentSection?'recipes':'sectionChooser');
  $('fsStartTimerBtn').onclick=async()=>{if(interval)clearInterval(interval);if('Notification'in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}const start=new Date($('fsStartTime').value);const total=[...host.querySelectorAll('[data-fs-minutes]')].reduce((n,x)=>n+Math.max(0,Number(x.value)||0),0);if(Number.isNaN(start.getTime())||total<=0){$('fsTimerStatus').textContent='Choose a valid start time and enter a duration greater than zero.';return}endsAt=Math.max(Date.now(),start.getTime())+total*60000;interval=setInterval(tick,1000);tick()};
  $('fsStopTimerBtn').onclick=()=>{if(interval)clearInterval(interval);interval=null;$('fsCountdown').textContent='Timer stopped';$('fsTimerStatus').textContent='The live timer has been stopped.'};

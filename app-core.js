@@ -782,8 +782,48 @@ async function migrateAndLoadRecipePhotos(){
   render();
  }
 }
+// One-time recovery from the temporary test-storage namespace used by an earlier live release.
+function recoverPrefixedStorage(){
+ const prefix='__mrb_test__::';
+ const read=(key)=>{try{return localStorage.getItem(prefix+key)}catch(e){return null}};
+ const current=(key)=>{try{return localStorage.getItem(key)}catch(e){return null}};
+ const write=(key,value)=>{try{localStorage.setItem(key,value);return true}catch(e){return false}};
+ // Restore recipe records without discarding anything already present: prefixed records win
+ // for matching IDs, while any current-only records are retained.
+ const oldRecipes=parse(read(K),null),nowRecipes=parse(current(K),[]);
+ if(Array.isArray(oldRecipes)&&oldRecipes.length){
+  const merged=oldRecipes.slice(),seen=new Set(merged.map(r=>String(r&&r.id!=null?r.id:r&&r.title||'')));
+  if(Array.isArray(nowRecipes))for(const r of nowRecipes){const id=String(r&&r.id!=null?r.id:r&&r.title||'');if(!seen.has(id)){merged.push(r);seen.add(id)}}
+  write(K,JSON.stringify(merged));
+ }
+ // Merge category names from both copies.
+ const oldCats=parse(read(CK),null),nowCats=parse(current(CK),[]);
+ if(Array.isArray(oldCats)){
+  const merged=[...oldCats,...(Array.isArray(nowCats)?nowCats:[])].filter((v,i,a)=>a.indexOf(v)===i);
+  write(CK,JSON.stringify(merged));
+ }
+ // Merge section-specific category lists, preserving all names.
+ const sectionKey='myRecipeBook_section_categories_by_section_v4';
+ const oldSections=parse(read(sectionKey),null),nowSections=parse(current(sectionKey),{});
+ if(oldSections&&typeof oldSections==='object'&&!Array.isArray(oldSections)){
+  const merged={...oldSections};
+  for(const [section,items] of Object.entries(nowSections||{})){
+   merged[section]=[...new Set([...(Array.isArray(merged[section])?merged[section]:[]),...(Array.isArray(items)?items:[])])];
+  }
+  write(sectionKey,JSON.stringify(merged));
+ }
+ // Restore other My Recipe Book settings only when their unprefixed key is absent.
+ try{
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);
+   if(!key||!key.startsWith(prefix+'myRecipeBook_'))continue;
+   const target=key.slice(prefix.length);
+   if(current(target)===null){const value=read(target);if(value!==null)write(target,value)}
+  }
+ }catch(e){}
+}
 function save(){try{const compact=recipes.map(r=>{const x={...r};delete x.photo;return x});localStorage.setItem(K,JSON.stringify(compact));localStorage.setItem(CK,JSON.stringify(cats));localStorage.setItem(SK,$('shopText').value);scheduleDriveAutoSync();scheduleFileAutoSave();return true}catch(e){say('Could not save recipe details. Device storage may be full.',true);return false}}
-function load(){ensureSectionCategoryDefaults();const savedRaw=localStorage.getItem(K);let saved=parse(savedRaw,[]);const preview=window.__MRB_PREVIEW_BACKUP__;if((savedRaw===null||!Array.isArray(saved)||!saved.length)&&preview&&Array.isArray(preview.recipes)&&preview.recipes.length){recipes=preview.recipes.map(norm);try{if(!localStorage.getItem(CK))localStorage.setItem(CK,JSON.stringify(preview.categories||[]));if(!localStorage.getItem(DRK))localStorage.setItem(DRK,JSON.stringify(preview.deletedRecipeIds||[]));}catch(e){}}else{recipes=Array.isArray(saved)&&saved.length?saved:(savedRaw===null?defaults:[]);if(savedRaw===null){try{localStorage.setItem(K,JSON.stringify(recipes))}catch(e){}}}recipes=recipes.map(norm).map(r=>({...r,section:recipeSection(r),photo:r.photo||BUILT_IN_SAMPLE_PHOTOS[r.title]||''}));let deleted=parse(localStorage.getItem(DK),[]);if(!Array.isArray(deleted))deleted=[];const sectionCats=parse(localStorage.getItem(SECTION_CATS_BY_SECTION_KEY),{});cats=[...new Set(['All recipes','Favorites',...Object.values(sectionCats||{}).flat().filter(Boolean)])];$('shopText').value=localStorage.getItem(SK)||''}
+function load(){recoverPrefixedStorage();ensureSectionCategoryDefaults();const savedRaw=localStorage.getItem(K);let saved=parse(savedRaw,[]);const preview=window.__MRB_PREVIEW_BACKUP__;if((savedRaw===null||!Array.isArray(saved)||!saved.length)&&preview&&Array.isArray(preview.recipes)&&preview.recipes.length){recipes=preview.recipes.map(norm);try{if(!localStorage.getItem(CK))localStorage.setItem(CK,JSON.stringify(preview.categories||[]));if(!localStorage.getItem(DRK))localStorage.setItem(DRK,JSON.stringify(preview.deletedRecipeIds||[]));}catch(e){}}else{recipes=Array.isArray(saved)&&saved.length?saved:(savedRaw===null?defaults:[]);if(savedRaw===null){try{localStorage.setItem(K,JSON.stringify(recipes))}catch(e){}}}recipes=recipes.map(norm).map(r=>({...r,section:recipeSection(r),photo:r.photo||BUILT_IN_SAMPLE_PHOTOS[r.title]||''}));let deleted=parse(localStorage.getItem(DK),[]);if(!Array.isArray(deleted))deleted=[];const sectionCats=parse(localStorage.getItem(SECTION_CATS_BY_SECTION_KEY),{});cats=[...new Set(['All recipes','Favorites',...Object.values(sectionCats||{}).flat().filter(Boolean)])];$('shopText').value=localStorage.getItem(SK)||''}
 function recipeSection(r){if(r&&['Meals','Baking','Smoking / Curing','Brewing'].includes(r.section))return r.section;const text=[r.title,r.description,...(r.categories||[])].join(' ').toLowerCase();if(/\b(mead|wine|cider|beer|homebrew|home brew|brewing|ferment(?:ation)? vessel|must|wort|abv|liqueur|cyser|melomel)\b/.test(text))return 'Brewing';if(/\b(smok(?:e|ed|ing)|cur(?:e|ed|ing)|charcuterie|jerky|bacon|ham|pastrami|salami|sausage|brine cure|dry cure|brisket|ribs)\b/.test(text))return 'Smoking / Curing';if(/\b(breakfast|lunch|dinner|supper|snack|salad|soup|stew|appetizer|side dish|main course|meal|casserole|pancake|omelet|omelette|sandwich)\b/.test(text))return 'Meals';return 'Baking'}function matches(r){let q=$('search').value.toLowerCase().trim();return(!currentSection||recipeSection(r)===currentSection)&&(active==='All recipes'||active==='Favorites'&&r.favorite||categoryHasRecipe(r,active))&&(!q||[r.title,r.description,r.categories.join(' '),r.yield,r.times,r.ingredients,r.directions,r.nutrition,r.notes,r.videoLink,r.websiteLink].join(' ').toLowerCase().includes(q))}
 function categoryOptions(name){if(['All recipes','Favorites','Favorite'].includes(name)){say('This built-in category cannot be edited or deleted.');return}const choice=prompt('Hidden category options for "'+name+'":\nType R to rename, or D to delete.\nCancel to keep the category.');if(choice===null)return;const action=choice.trim().toLowerCase();if(action==='r'||action==='rename')renameCategory(name);else if(action==='d'||action==='delete')deleteCategory(name);else say('No category changes made.')}
 function orderedVisibleRecipes(){let list=recipes.filter(matches),sort=$('sort').value;list.sort((a,b)=>sort==='az'?a.title.localeCompare(b.title):sort==='old'?a.createdAt-b.createdAt:b.updatedAt-a.updatedAt);return list}

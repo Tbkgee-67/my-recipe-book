@@ -19,27 +19,36 @@
   }
   nativeSet.call(store,PREFIX+'migration_v1','done');
  }
- // Recovery bootstrap: if this isolated test app has an empty recipe list,
- // copy the live app's recipe data only when it is populated. Never replace
- // a non-empty test recipe list or any existing test-only values.
+ // Recovery bootstrap: the live app itself stores data under __mrb_test__::.
+ // Copy that namespace into this isolated test namespace only if the test recipe
+ // list is empty. Never modify or remove any live-app key.
  try{
   const recipeKey='myRecipeBook_v1';
+  const LIVE_PREFIX='__mrb_test__::';
   const testRecipeKey=PREFIX+recipeKey;
   const testRecipes=nativeGet.call(store,testRecipeKey);
-  const liveRecipes=nativeGet.call(store,recipeKey);
+  const liveRecipes=nativeGet.call(store,LIVE_PREFIX+recipeKey);
   let testEmpty=testRecipes===null;
   if(!testEmpty){try{const parsed=JSON.parse(testRecipes);testEmpty=Array.isArray(parsed)&&parsed.length===0}catch(e){}}
-  if(testEmpty&&liveRecipes){const parsedLive=JSON.parse(liveRecipes);if(Array.isArray(parsedLive)&&parsedLive.length){
-   nativeSet.call(store,testRecipeKey,liveRecipes);
-   const sourceLength=store.length;
-   for(let i=0;i<sourceLength;i++){
-    const key=nativeKey.call(store,i);
-    if(key&&!key.startsWith(PREFIX)){
-     const target=PREFIX+key;
-     if(nativeGet.call(store,target)===null){const value=nativeGet.call(store,key);if(value!==null)nativeSet.call(store,target,value)}
+  if(testEmpty&&liveRecipes){
+   const parsedLive=JSON.parse(liveRecipes);
+   if(Array.isArray(parsedLive)&&parsedLive.length){
+    const keys=[];
+    for(let i=0;i<store.length;i++){
+     const key=nativeKey.call(store,i);
+     if(key&&key.startsWith(LIVE_PREFIX))keys.push(key);
     }
+    for(const key of keys){
+     const target=PREFIX+key.slice(LIVE_PREFIX.length);
+     const existing=nativeGet.call(store,target);
+     if(key===LIVE_PREFIX+recipeKey||existing===null){
+      const value=nativeGet.call(store,key);
+      if(value!==null)nativeSet.call(store,target,value);
+     }
+    }
+    nativeSet.call(store,PREFIX+'live_recipe_copy_v1','done');
    }
-  }}
+  }
  }catch(e){}
  proto.getItem=function(key){return nativeGet.call(this,PREFIX+String(key))};
  proto.setItem=function(key,value){return nativeSet.call(this,PREFIX+String(key),value)};

@@ -1128,6 +1128,37 @@ function readLeadingAmount(line){const m=line.match(/^\s*(?:(?:[-*•▪‣]+)\s
 function formatAmount(n){if(!Number.isFinite(n)||n<0)return String(n);let whole=Math.floor(n+1e-8),frac=n-whole;if(frac<.0125)return String(whole);let best=fractionValues.reduce((a,b)=>Math.abs(b[1]-frac)<Math.abs(a[1]-frac)?b:a);if(Math.abs(best[1]-frac)<.025){if(whole===0)return best[0];return whole+' '+best[0]}return String(Math.round(n*100)/100).replace(/\.0$/,'')}
 function scaleIngredientLine(line,factor){const a=readLeadingAmount(line);if(!a||a.value==null)return line;const value=formatAmount(a.value*factor);return line.slice(0,a.start)+value+line.slice(a.end)}
 function updateScaledIngredients(){const original=Number($('scaleOriginal')?.value),target=Number($('scaleTarget')?.value),out=$('scaledIngredients'),r=recipes.find(x=>x.id===detailId);if(!out||!r)return;if(!(original>0)||!(target>0)){out.textContent='Enter positive numbers for both amounts.';return}const factor=target/original;out.textContent=(r.ingredients||'').split('\n').map(line=>scaleIngredientLine(line,factor)).join('\n');const factorLabel=$('scaleFactor');if(factorLabel)factorLabel.textContent='Scaling factor: '+formatAmount(factor)+'×';}
+// Independent text zoom controls for every Tools and utility page.
+let toolPageZoom=100;
+function setToolPageZoom(value){
+ toolPageZoom=Math.max(80,Math.min(160,Math.round(value/10)*10));
+ document.querySelectorAll('.app-page').forEach(page=>{
+  if(page.id==='sectionChooserPage'||page.id==='recipesPage')return;
+  page.style.setProperty('--tool-page-zoom',toolPageZoom+'%');
+  const level=page.querySelector('[data-tool-zoom-level]');
+  if(level)level.textContent=toolPageZoom+'%';
+  const out=page.querySelector('[data-tool-zoom-out]');
+  const inn=page.querySelector('[data-tool-zoom-in]');
+  if(out)out.disabled=toolPageZoom<=80;
+  if(inn)inn.disabled=toolPageZoom>=160;
+ });
+}
+function initToolPageZoom(){
+ document.querySelectorAll('.app-page').forEach(page=>{
+  if(page.id==='sectionChooserPage'||page.id==='recipesPage'||page.querySelector('.tool-page-zoom-controls'))return;
+  const bar=document.createElement('div');
+  bar.className='tool-page-zoom-controls';
+  bar.setAttribute('role','group');
+  bar.setAttribute('aria-label','Tool page text size');
+  bar.innerHTML='<span>Text size</span><button class="alt" type="button" data-tool-zoom-out aria-label="Zoom out">−</button><strong data-tool-zoom-level>100%</strong><button class="alt" type="button" data-tool-zoom-in aria-label="Zoom in">＋</button>';
+  const toolbar=page.querySelector('.toolbar');
+  if(toolbar)toolbar.insertAdjacentElement('afterend',bar);else page.prepend(bar);
+  bar.querySelector('[data-tool-zoom-out]').addEventListener('click',()=>setToolPageZoom(toolPageZoom-10));
+  bar.querySelector('[data-tool-zoom-in]').addEventListener('click',()=>setToolPageZoom(toolPageZoom+10));
+ });
+ setToolPageZoom(toolPageZoom);
+}
+initToolPageZoom();
 let recipeZoom=100;function setRecipeZoom(value){recipeZoom=Math.max(80,Math.min(160,Math.round(value/10)*10));$('detail').style.fontSize=recipeZoom+'%';$('zoomLevel').textContent=recipeZoom+'%';$('zoomOutBtn').disabled=recipeZoom<=80;$('zoomInBtn').disabled=recipeZoom>=160;}
 $('zoomOutBtn').onclick=()=>setRecipeZoom(recipeZoom-10);$('zoomInBtn').onclick=()=>setRecipeZoom(recipeZoom+10);
 // Per-recipe timer behavior is maintained in timers.js.

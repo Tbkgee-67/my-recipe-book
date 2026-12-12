@@ -889,6 +889,8 @@ function repairMealsBreadCategory(){
  const correctedBaking=baking.filter(name=>!isMealCategory(name));
  if(!correctedBaking.some(name=>String(name||'').trim().toLowerCase()==='bread'))correctedBaking.push('Bread');
  all.Baking=correctedBaking;
+ // Correct the one confirmed misplaced recipe from the user's backup: pizza dough belongs in Baking.
+ recipes=recipes.map(r=>r.title==='Bobby Flay’s Pizza Dough'?{...r,section:'Baking'}:r);
  // Retain the earlier safeguard against Bread being assigned to Meals recipes.
  recipes=recipes.map(r=>recipeSection(r)==='Meals'?{...r,categories:(r.categories||[]).filter(name=>!isBreadCategory(name))}:r);
  localStorage.setItem(SECTION_CATS_BY_SECTION_KEY,JSON.stringify(all));

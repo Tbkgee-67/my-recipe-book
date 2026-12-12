@@ -1247,14 +1247,15 @@ body[data-mrb-theme="light"] .head-actions #quickToolsDropdown[open] > summary {
 .section-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .section-choice{display:flex;flex-direction:column;align-items:stretch;text-align:left;overflow:hidden;padding:0!important;border:1px solid var(--line)!important;border-radius:18px!important;background:var(--panel)!important;color:var(--ink)!important;box-shadow:0 5px 16px rgba(0,0,0,.10);min-width:0;white-space:normal}
 .section-choice-photo{display:block;width:100%;aspect-ratio:16/9;background-size:cover;background-position:center}
-.baking-photo{background-image:linear-gradient(135deg,#b88750,#f2d9a2 48%,#8c5d35)}
-.smoking-photo{background-image:linear-gradient(135deg,#65402e,#bd7850 52%,#e2b57c)}
-.brewing-photo{background-image:linear-gradient(135deg,#563a26,#a56e3d 50%,#d7ae70)}
+.baking-photo{background-image:url("https://images.unsplash.com/photo-1578985545062-69928b1d9587");background-position:center 48%}
+.sourdough-photo{background-image:url("https://flourandfermentatelier.com/images/sourdough-new.png");background-position:center 52%}
+.smoking-photo{background-image:url("https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=85");background-position:center 55%}
+.brewing-photo{background-image:url("https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=1200&q=85");background-position:center 50%}
 .section-choice-title{font-size:1.3rem;font-weight:800;padding:14px 15px 4px}.section-choice-desc{font-size:.92rem;font-weight:500;line-height:1.45;padding:0 15px 17px;color:var(--muted,#777)}
 .section-choice:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 body[data-mrb-theme="dark"] .section-choice{background:#30251d!important;color:#f6e8c4!important;border-color:#796344!important}
 body[data-mrb-theme="dark"] .section-choice-desc{color:#d4c7b5}
-.tools-direct-group[data-section="Baking"],.tools-direct-group[data-section="Smoking / Curing"],.tools-direct-group[data-section="Brewing"]{display:none}
+.tools-direct-group[data-section="Baking"],.tools-direct-group[data-section="Sourdough"],.tools-direct-group[data-section="Smoking / Curing"],.tools-direct-group[data-section="Brewing"]{display:none}
 #toolsPage[data-current-section="Baking"] .tools-direct-group[data-section="Baking"],#toolsPage[data-current-section="Smoking / Curing"] .tools-direct-group[data-section="Smoking / Curing"],#toolsPage[data-current-section="Brewing"] .tools-direct-group[data-section="Brewing"]{display:block}
 #toolsPage .tools-direct-group[data-section="App Tools"]{display:block}
 @media(max-width:700px){.section-choice-grid{grid-template-columns:1fr;gap:12px}.section-choice{display:grid;grid-template-columns:36% 1fr;grid-template-rows:auto 1fr;align-items:center}.section-choice-photo{grid-row:1/3;height:100%;min-height:112px;aspect-ratio:auto}.section-choice-title{padding:10px 12px 3px;font-size:1.12rem}.section-choice-desc{padding:0 12px 10px;font-size:.85rem}}
@@ -1567,8 +1568,7 @@ body[data-mrb-theme="dark"] #toolsPage .tools-direct-groups .tools-direct-group[
   font-weight: 900 !important;
 }
 
-/* Nutrition chart — test copy only */
-.mrb-nutrition-test-banner{background:#6b4d22;color:#fff4d5;text-align:center;padding:6px 10px;font-size:12px;font-weight:800;letter-spacing:.04em}
+/* Per-recipe nutrition chart — live app */
 .mrb-nutrition-chart{margin:14px 0;padding:12px;border:1px solid #80643e;border-radius:12px;background:#2b2119;color:#f7ead7}
 #mrbNutritionToggle{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;background:#34271c!important;color:#ffe08a!important;border:1px solid #8d6d3f!important;font-weight:800}
 #mrbNutritionPanel{padding-top:10px}
@@ -1584,3 +1584,28 @@ body[data-mrb-theme="dark"] #toolsPage .tools-direct-groups .tools-direct-group[
 .mrb-nutrition-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #mrbNutritionSave{margin-top:8px}
 @media(min-width:620px){.mrb-nutrition-values{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+
+/* Category Manager: put each category name on its own top line, with controls below. */
+#categoryManagerList .category-manager-row{box-sizing:border-box;width:100%;min-width:0;background:var(--card,#241d19)!important;color:var(--ink,#f4e4cf);}
+#categoryManagerList .category-manager-title{width:100%;font-size:1.08rem;font-weight:750;line-height:1.3;white-space:normal;overflow-wrap:anywhere;color:var(--ink,#f4e4cf);}
+#categoryManagerList .category-manager-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:100%;min-width:0;}
+#categoryManagerList .category-manager-grip{display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;min-height:40px;font-size:1.25rem;cursor:grab;color:var(--ink,#f4e4cf);}
+#categoryManagerList .category-manager-controls button{flex:1 1 auto;min-width:0;min-height:40px;padding:8px 11px;white-space:normal;}
+@media(max-width:420px){#categoryManagerList .category-manager-controls{gap:6px}#categoryManagerList .category-manager-controls button{font-size:.88rem;padding:8px 7px}}
+
+
+
+/* Meals tile uses the same compact image treatment as the live app's section cards. */
+.meals-photo{background-image:url("https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=85");background-position:center 50%}
+
+
+/* Brewing Tools heading contrast fix — isolated to the test app. */
+body[data-mrb-theme="dark"] #toolsPage .tools-direct-groups .tools-direct-group-3 .tools-direct-heading{
+  background:#3a2a1b!important;
+  color:#ffe2a0!important;
+  -webkit-text-fill-color:#ffe2a0!important;
+  opacity:1!important;
+  border-left:7px solid #e2b85e!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.55)!important;
+}

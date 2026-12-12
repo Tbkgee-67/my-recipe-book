@@ -878,8 +878,9 @@ function repairMealsBreadCategory(){
  const isBreadCategory=name=>{const s=String(name||'').trim().toLowerCase();return s==='bread'||s==='breads'||s.startsWith('bread /')||s.startsWith('breads /')};
  const isMealCategory=name=>{
   const s=String(name||'').trim().toLowerCase();
-  if(/bread|baking|sourdough|pastry|pastries|cake|pie|cookie|muffin|roll|pizza|dessert/.test(s))return false;
-  return /^(breakfast|brunch|lunch|dinner|supper|snacks?|appetizers?|starters|side dishes?|soups?(?: & stews?)?|stews?|salads?|main courses?|sandwiches?|pasta|casseroles?|rice dishes?|vegetables?)$/.test(s);
+  const root=s.split(' / ')[0];
+  if(/bread|baking|sourdough|pastry|pastries|cake|pie|cookie|muffin|roll|pizza|dessert/.test(root))return false;
+  return /^(breakfast|brunch|lunch|dinner|supper|snacks?|appetizers?|starters|side dishes?|soups?(?: & stews?)?|stews?|salads?|main courses?|sandwiches?|pasta|casseroles?|rice dishes?|vegetables?)$/.test(root);
  };
  const meals=Array.isArray(all.Meals)?all.Meals:[];
  const baking=Array.isArray(all.Baking)?all.Baking:[];
@@ -888,7 +889,10 @@ function repairMealsBreadCategory(){
  const correctedBaking=baking.filter(name=>!isMealCategory(name));
  if(!correctedBaking.some(name=>String(name||'').trim().toLowerCase()==='bread'))correctedBaking.push('Bread');
  all.Baking=correctedBaking;
+ // Retain the earlier safeguard against Bread being assigned to Meals recipes.
+ recipes=recipes.map(r=>recipeSection(r)==='Meals'?{...r,categories:(r.categories||[]).filter(name=>!isBreadCategory(name))}:r);
  localStorage.setItem(SECTION_CATS_BY_SECTION_KEY,JSON.stringify(all));
+ localStorage.setItem(K,JSON.stringify(recipes.map(r=>{const x={...r};delete x.photo;return x})));
 }
 function load(){ensureSectionCategoryDefaults();const savedRaw=localStorage.getItem(K);let saved=parse(savedRaw,[]);const preview=window.__MRB_PREVIEW_BACKUP__;if((savedRaw===null||!Array.isArray(saved)||!saved.length)&&preview&&Array.isArray(preview.recipes)&&preview.recipes.length){recipes=preview.recipes.map(norm);try{if(!localStorage.getItem(CK))localStorage.setItem(CK,JSON.stringify(preview.categories||[]));if(!localStorage.getItem(DRK))localStorage.setItem(DRK,JSON.stringify(preview.deletedRecipeIds||[]));}catch(e){}}else{recipes=Array.isArray(saved)&&saved.length?saved:(savedRaw===null?defaults:[]);if(savedRaw===null){try{localStorage.setItem(K,JSON.stringify(recipes))}catch(e){}}}recipes=recipes.map(norm).map(r=>({...r,section:r.section||'',photo:r.photo||BUILT_IN_SAMPLE_PHOTOS[r.title]||''}));migrateRecipeSectionsAndCategories();repairMealsBreadCategory();let deleted=parse(localStorage.getItem(DK),[]);if(!Array.isArray(deleted))deleted=[];const sectionCats=parse(localStorage.getItem(SECTION_CATS_BY_SECTION_KEY),{});cats=[...new Set(['All recipes','Favorites',...Object.values(sectionCats||{}).flat().filter(Boolean)])];$('shopText').value=localStorage.getItem(SK)||''}
 function recipeSection(r){if(r&&['Meals','Baking','Sourdough','Smoking / Curing','Brewing'].includes(r.section))return r.section;const text=[r.title,r.description,...(r.categories||[])].join(' ').toLowerCase();if(/\b(mead|wine|cider|beer|homebrew|home brew|brewing|ferment(?:ation)? vessel|must|wort|abv|liqueur|cyser|melomel)\b/.test(text))return 'Brewing';if(/\b(smok(?:e|ed|ing)|cur(?:e|ed|ing)|charcuterie|jerky|bacon|ham|pastrami|salami|sausage|brine cure|dry cure|brisket|ribs)\b/.test(text))return 'Smoking / Curing';if(/\b(sourdough|starter|starter culture|bread starter|discard recipe|sourdough discard|levain|wild yeast)\b/.test(text))return 'Sourdough';if(/\b(breakfast|lunch|dinner|supper|snack|salad|soup|stew|appetizer|side dish|main course|meal|casserole|pancake|omelet|omelette|sandwich)\b/.test(text))return 'Meals';return 'Baking'}function matches(r){let q=$('search').value.toLowerCase().trim();return(!currentSection||recipeSection(r)===currentSection)&&(active==='All recipes'||active==='Favorites'&&r.favorite||categoryHasRecipe(r,active))&&(!q||[r.title,r.description,r.categories.join(' '),r.yield,r.times,r.ingredients,r.directions,r.nutrition,r.notes,r.videoLink,r.websiteLink].join(' ').toLowerCase().includes(q))}

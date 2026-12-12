@@ -1609,3 +1609,14 @@ body[data-mrb-theme="dark"] #toolsPage .tools-direct-groups .tools-direct-group-
   border-left:7px solid #e2b85e!important;
   text-shadow:0 1px 1px rgba(0,0,0,.55)!important;
 }
+
+/* Independent zoom controls for Tools and utility pages. */
+.tool-page-zoom-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 12px;padding:7px 10px;background:var(--panel,#202820);border:1px solid var(--line);border-radius:10px}
+.tool-page-zoom-controls span{margin-right:auto;font-size:.88rem;font-weight:650}
+.tool-page-zoom-controls button{min-width:38px;padding:6px 10px;font-size:1.15rem}
+.tool-page-zoom-controls strong{min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
+.app-page:not(#recipesPage):not(#sectionChooserPage){font-size:var(--tool-page-zoom,100%)}
+.app-page:not(#recipesPage):not(#sectionChooserPage) input,
+.app-page:not(#recipesPage):not(#sectionChooserPage) select,
+.app-page:not(#recipesPage):not(#sectionChooserPage) textarea{font-size:inherit}
+@media(max-width:420px){.tool-page-zoom-controls{padding:6px 8px;gap:6px}}

@@ -5,7 +5,7 @@
 
 const CACHE_PREFIX = "my-recipe-book-cache:";
 const SCOPE_CACHE_PREFIX = CACHE_PREFIX + new URL(self.registration.scope).pathname;
-const CACHE_NAME = SCOPE_CACHE_PREFIX + "refresh-v3-20261205-categories";
+const CACHE_NAME = SCOPE_CACHE_PREFIX + "refresh-v4-20261212-live-promotion";
 
 self.addEventListener("install", () => {
   // Wait for the app's Update Now button before replacing the active worker.

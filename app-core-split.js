@@ -38,7 +38,7 @@
      if(selected.length)rawSet(PREFIX+'myRecipeBook_v1',JSON.stringify(selected));
     }
     const sourceKeys=[];
-    for(let i=0;i<nativeLength.call(store);i++){const k=proto.key===nativeKey?nativeKey.call(store,i):nativeKey.call(store,i);if(k&&k.startsWith(sourcePrefix))sourceKeys.push(k)}
+    for(let i=0;i<nativeLength.call(store);i++){const k=proto.key===nativeKey?nativeKey.call(store,i):nativeKey.call(store,i);if(k&&k.startsWith(sourcePrefix)&&!(sourcePrefix===''&&k.startsWith('__mrb_')))sourceKeys.push(k)}
     for(const k of sourceKeys){
      const key=k.slice(sourcePrefix.length);
      if(key==='myRecipeBook_v1'||key.startsWith('myRecipeBook_drive_')||key.toLowerCase().includes('drive')||key.toLowerCase().includes('autosave'))continue;

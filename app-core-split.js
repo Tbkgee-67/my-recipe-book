@@ -5,25 +5,63 @@
  * Keep this file loaded after app-core.js and app-tools.js as applicable.
  */
 
-/* Independent storage namespace for each standalone section app. */
+/* Independent storage namespace and one-time section import for each standalone app. */
 (()=>{
- const parts=location.pathname.split('/').filter(Boolean);
- const last=parts[parts.length-1]||'';
+ const parts=location.pathname.split('/').filter(Boolean),last=parts[parts.length-1]||'';
  const slug=last==='index.html'?(parts[parts.length-2]||'meals'):last;
  const section=slug==='smoking'?'Smoking / Curing':slug.charAt(0).toUpperCase()+slug.slice(1);
- const PREFIX='__mrb_'+slug+'__::',proto=Storage.prototype;
- const nativeGet=proto.getItem,nativeSet=proto.setItem,nativeRemove=proto.removeItem,nativeKey=proto.key,nativeClear=proto.clear;
- const keys=()=>{const out=[];for(let i=0;i<nativeLength.call(localStorage);i++){const k=nativeKey.call(localStorage,i);if(k&&k.startsWith(PREFIX))out.push(k)}return out};
- const lengthDescriptor=Object.getOwnPropertyDescriptor(proto,'length');
- const nativeLength=lengthDescriptor.get;
+ const PREFIX='__mrb_'+slug+'__::',proto=Storage.prototype,store=window.localStorage;
+ const nativeGet=proto.getItem,nativeSet=proto.setItem,nativeRemove=proto.removeItem,nativeKey=proto.key;
+ const nativeLength=Object.getOwnPropertyDescriptor(proto,'length').get;
+ const rawGet=(key)=>nativeGet.call(store,key),rawSet=(key,value)=>nativeSet.call(store,key,String(value));
+ const sourcePrefixes=['__mrb_sourdough_studio_test__::','__mrb_test__::',''];
+ const classify=(r)=>{
+  if(r&&['Meals','Baking','Sourdough','Smoking / Curing','Brewing'].includes(r.section))return r.section;
+  const t=[r?.title,r?.description,...(Array.isArray(r?.categories)?r.categories:[])].join(' ').toLowerCase();
+  if(/\b(mead|wine|cider|beer|homebrew|home brew|brewing|must|wort|abv|liqueur|cyser|melomel|fermenter|yeast nutrient)\b/.test(t))return 'Brewing';
+  if(/\b(smok(?:e|ed|ing)|cur(?:e|ed|ing)|charcuterie|jerky|bacon|ham|pastrami|salami|sausage|brine cure|dry cure|brisket|ribs|smoker)\b/.test(t))return 'Smoking / Curing';
+  if(/\b(sourdough|starter|starter culture|bread starter|discard recipe|sourdough discard|levain|wild yeast)\b/.test(t))return 'Sourdough';
+  if(/\b(breakfast|lunch|dinner|supper|snack|salad|soup|stew|appetizer|side dish|main course|meal|casserole|pancake|omelet|omelette|sandwich|entrée|entree)\b/.test(t))return 'Meals';
+  if(/\b(cake|cakes|pie|pies|pastry|pastries|cookie|cookies|biscuit|biscuits|muffin|muffins|dessert|desserts|pizza|bread|breads|rolls|baking|baked)\b/.test(t))return 'Baking';
+  return 'Baking';
+ };
+ // Copy only this section's recipes from the existing app. Each app gets its own
+ // localStorage and photo database; no shared sync or recipe store is retained.
+ if(rawGet(PREFIX+'myRecipeBook_v1')===null){
+  let legacyRaw=null,sourcePrefix=null;
+  for(const candidate of sourcePrefixes){const value=rawGet(candidate+'myRecipeBook_v1');if(value!==null){legacyRaw=value;sourcePrefix=candidate;break}}
+  if(legacyRaw!==null){
+   try{
+    const oldRecipes=JSON.parse(legacyRaw);
+    if(Array.isArray(oldRecipes)){
+     const selected=oldRecipes.filter(r=>classify(r)===section).map(r=>({...r,section}));
+     if(selected.length)rawSet(PREFIX+'myRecipeBook_v1',JSON.stringify(selected));
+    }
+    const sourceKeys=[];
+    for(let i=0;i<nativeLength.call(store);i++){const k=proto.key===nativeKey?nativeKey.call(store,i):nativeKey.call(store,i);if(k&&k.startsWith(sourcePrefix))sourceKeys.push(k)}
+    for(const k of sourceKeys){
+     const key=k.slice(sourcePrefix.length);
+     if(key==='myRecipeBook_v1'||key.startsWith('myRecipeBook_drive_')||key.toLowerCase().includes('drive')||key.toLowerCase().includes('autosave'))continue;
+     if(key==='myRecipeBook_section_categories_by_section_v4'){
+      try{const all=JSON.parse(rawGet(k)||'{}');rawSet(PREFIX+key,JSON.stringify({[section]:Array.isArray(all?.[section])?all[section]:[]}));}catch(e){}
+      continue;
+     }
+     if(key.startsWith('myRecipeBook_category_order_by_section_v1_')&&!key.endsWith(encodeURIComponent(section)))continue;
+     if((key==='myRecipeBook_shop_v1'||key==='myRecipeBook_recipe_calendar_v1')&&section!=='Meals')continue;
+     const value=rawGet(k);if(value!==null&&rawGet(PREFIX+key)===null)rawSet(PREFIX+key,value);
+    }
+    rawSet(PREFIX+'section_import_v1','done');
+   }catch(e){console.warn('Section recipe import was skipped:',e)}
+  }
+ }
+ const keys=()=>{const out=[];for(let i=0;i<nativeLength.call(store);i++){const k=nativeKey.call(store,i);if(k&&k.startsWith(PREFIX))out.push(k)}return out};
  proto.getItem=function(k){return nativeGet.call(this,PREFIX+String(k))};
- proto.setItem=function(k,v){return nativeSet.call(this,PREFIX+String(k),String(v))};
+ proto.setItem=function(k,v){return nativeSet.call(this,PREFIX+String(k),v)};
  proto.removeItem=function(k){return nativeRemove.call(this,PREFIX+String(k))};
  proto.key=function(i){const k=keys()[Number(i)];return k?k.slice(PREFIX.length):null};
  proto.clear=function(){keys().forEach(k=>nativeRemove.call(this,k))};
  try{Object.defineProperty(proto,'length',{configurable:true,get(){return keys().length}})}catch(e){}
- window.__MRB_APP_SLUG__=slug;
- window.__MRB_APP_SECTION__=section;
+ window.__MRB_APP_SLUG__=slug;window.__MRB_APP_SECTION__=section;
 })();
 
 /* ===== original line 1252 (original line 1252) ===== */
@@ -741,7 +779,7 @@ async function readRecipePhotos(){
 async function readLegacyRecipePhotos(){
  // Earlier builds stored pictures in this database. Keep it as a read-only
  // migration source so an app update cannot make those pictures appear lost.
- const legacyName='MyRecipeBookTestRecipePhotos_'+window.__MRB_APP_SLUG__;
+ const legacyName='myRecipeBookTestPhotoStore_v1';
  try{
   if(typeof indexedDB.databases==='function'){
    const databases=await indexedDB.databases();
@@ -783,8 +821,9 @@ async function migrateAndLoadRecipePhotos(){
   let photos=await readRecipePhotos();
   // Recover pictures saved by the previous database name before this build.
   const legacyPhotos=await readLegacyRecipePhotos();
+  const appRecipeIds=new Set(recipes.map(r=>String(r.id)));
   for(const [key,data] of Object.entries(legacyPhotos)){
-   if(!photos[key]){
+   if(appRecipeIds.has(String(key))&&!photos[key]){
     await storeRecipePhoto(key,data);
     photos[key]=data;
    }

@@ -25,12 +25,15 @@ function importRecipeById(id){
  const source=r.sourceLink||r.websiteLink||r.videoLink||'';
  try{
   if(r.section==='Baking'){
+   localStorage.setItem('tbkRecipeClear_v2_kitchen','1');
    const key='kitchenStudioRecipesV1',items=JSON.parse(localStorage.getItem(key)||'[]');
    if(items.some(x=>String(x.id)==='public-'+r.id)){alert('This recipe is already in The Kitchen Studio.');return}
    items.push({id:'public-'+r.id,title:r.title,section:'Baking',categories:Array.isArray(r.categories)?r.categories:[],description:r.description||'',ingredients:r.ingredients||'',directions:r.directions||'',yield:r.yield||'',notes:r.notes||'',websiteLink:source,photo,createdAt:new Date().toISOString()});
    localStorage.setItem(key,JSON.stringify(items));
   }else{
-   const key=r.section==='Brewing'?'brewingStudioRecipes':'smokingStudioRecipes',items=JSON.parse(localStorage.getItem(key)||'[]');
+   const key=r.section==='Brewing'?'brewingStudioRecipes':'smokingStudioRecipes';
+   localStorage.setItem(r.section==='Brewing'?'tbkRecipeClear_v1_brewing':'tbkRecipeClear_v1_smoking','1');
+   const items=JSON.parse(localStorage.getItem(key)||'[]');
    if(items.some(x=>String(x.id)==='public-'+r.id)){alert('This recipe is already in the '+(r.section==='Brewing'?'Brewing':'Smoking')+' Studio.');return}
    items.push({id:'public-'+r.id,name:r.title,type:r.section==='Brewing'?'Wine':'Smoking',description:r.description||'',ingredients:r.ingredients||'',directions:r.directions||'',source,photo});
    localStorage.setItem(key,JSON.stringify(items));

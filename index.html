@@ -1,24 +1,23 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <meta http-equiv="refresh" content="0;url=https://tbkgee-67.github.io/My-Recipe-Book-Test/studios/">
-  <title>TBK's Kitchen Studio</title>
-  <script>window.location.replace("https://tbkgee-67.github.io/My-Recipe-Book-Test/studios/");</script>
-  <style>
-    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#171411;color:#f5ead8;font:16px system-ui,sans-serif;text-align:center}
-    main{padding:2rem;max-width:34rem}
-    a{color:#e6b85c}
-  </style>
-</head>
-<body>
-  <main>
-    <h1>TBK's Kitchen Studio</h1>
-    <p>Opening the new Kitchen, Sourdough, Smoking and Brewing Studios…</p>
-    <p>If you are not redirected, <a href="https://tbkgee-67.github.io/My-Recipe-Book-Test/studios/">open the new studios here</a>.</p>
-    <p><small>Your original app is preserved as a backup: <a href="./my-recipe-book-backup.html">My Recipe Book backup</a>.</small></p>
-  </main>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171411"><link rel="manifest" href="./manifest.webmanifest"><title>TBK's Kitchen Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#171411;--panel:#24201b;--gold:#d6ad59;--muted:#c6bda9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#30271b,var(--bg) 55%);color:#f7f0e2;font:16px system-ui,sans-serif;min-height:100vh;padding:28px 18px}
+main{max-width:760px;margin:0 auto}header{text-align:center;padding:32px 10px 22px}h1{color:var(--gold);font-size:clamp(2rem,7vw,3rem);margin:0 0 8px}p{color:var(--muted);margin:0}.grid{display:grid;gap:14px;margin-top:22px}.app{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--panel);border:1px solid #675333;border-radius:16px;padding:20px;color:inherit;text-decoration:none}.app strong{font-size:1.2rem}.app span{color:var(--gold);font-size:.9rem;white-space:nowrap}.app:focus,.app:hover{outline:2px solid var(--gold);outline-offset:2px}.note{text-align:center;font-size:.85rem;margin-top:26px}
+
+.install-shade{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72)}.install-card{width:min(100%,420px);background:#24201b;border:1px solid #d6ad59;border-radius:18px;padding:24px;text-align:center;box-shadow:0 18px 60px #0009}.install-card h2{color:#d6ad59;margin:0 0 10px}.install-card p{line-height:1.5;margin:0 0 18px}.install-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.install-actions button{border:1px solid #d6ad59;border-radius:10px;padding:11px 18px;font:600 15px system-ui;cursor:pointer}.install-now{background:#d6ad59;color:#171411}.install-later{background:transparent;color:#f7f0e2}
+</style></head><body><main><header><h1>TBK's Kitchen Studio</h1><p>Cook • Bake • Smoke • Brew • Enjoy</p></header><section class="grid">
+<a class="app" href="./kitchen/"><strong>The Kitchen Studio</strong><span>Open studio →</span></a>
+<a class="app" href="./brewing/"><strong>The Brewing Studio</strong><span>Open studio →</span></a>
+<a class="app" href="./smoking/"><strong>The Smoking Studio</strong><span>Open studio →</span></a>
+<a class="app" href="./sourdough/"><strong>The Sourdough Studio</strong><span>Open studio →</span></a>
+</section><p class="note">Meals/Cooking and Baking are included in The Kitchen Studio.</p></main>
+<div class="install-shade" id="installWelcome" role="dialog" aria-modal="true" aria-labelledby="installTitle"><div class="install-card"><h2 id="installTitle">Welcome to TBK's Kitchen Studio</h2><p>Add the Studio collection to your phone's home screen for quick access to all four studios.</p><div class="install-actions"><button class="install-now" id="installNow">Install</button><button class="install-later" id="installLater">Maybe later</button></div></div></div>
+<script>
+(()=>{let installPrompt=null;const shade=document.getElementById('installWelcome');const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;if(standalone)return;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});window.addEventListener('appinstalled',()=>{localStorage.setItem('tbkKitchenCollectionInstallSeen','1');shade.style.display='none';});if(!localStorage.getItem('tbkKitchenCollectionInstallSeen'))setTimeout(()=>{shade.style.display='flex';},700);document.getElementById('installLater').addEventListener('click',()=>{localStorage.setItem('tbkKitchenCollectionInstallSeen','1');shade.style.display='none';});document.getElementById('installNow').addEventListener('click',async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;shade.style.display='none';localStorage.setItem('tbkKitchenCollectionInstallSeen','1');}else{alert('To install: open your browser menu (⋮) and choose Add to Home screen or Install app.');}});})();
+</script>
+<footer style="margin:28px auto 12px;padding:14px 10px;text-align:center;color:#b9aa8b;font-size:12px;border-top:1px solid rgba(201,164,91,.25)">Copyright © 2026 TBK's Kitchen Studio. All rights reserved.</footer>
+<script id="tbkWholeAppSwipeNavigation">
+(()=>{let x=0,y=0,tracking=false;const threshold=65,verticalLimit=85;const ignored='input,textarea,select,[contenteditable="true"]';document.addEventListener('touchstart',e=>{if(e.touches.length!==1){tracking=false;return}if(e.target&&e.target.closest&&e.target.closest(ignored)){tracking=false;return}x=e.touches[0].clientX;y=e.touches[0].clientY;tracking=true},{passive:true});document.addEventListener('touchend',e=>{if(!tracking)return;tracking=false;if(e.changedTouches.length!==1)return;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)<threshold||Math.abs(dy)>verticalLimit||Math.abs(dx)<Math.abs(dy)*1.25)return;if(dx>0)history.back();else history.forward()},{passive:true});})();
+</script>
+</body></html>

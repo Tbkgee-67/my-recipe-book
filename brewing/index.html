@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171513">
+<link rel="manifest" href="./manifest.webmanifest">
+
+<title>The Brewing Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#171513;--panel:#24201c;--panel2:#2d2721;--gold:#d6a84b;--gold2:#f0c66e;--text:#f6f0e7;--muted:#b9ad9d;--line:#4a3d2c;--red:#d97966}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}header{position:relative;padding:22px 180px 16px 18px;text-align:left;border-bottom:1px solid var(--line);background:#1d1915}h1{margin:0;color:var(--gold2);font-size:clamp(25px,5vw,34px)}header p{margin:5px 0 0;color:var(--muted)}main{max-width:760px;margin:auto;padding:18px 14px 42px;touch-action:pan-y}.screen{display:none}.screen.active{display:block}.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.tile{min-height:130px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#30271d,#211d19);color:var(--text);padding:18px;text-align:left;cursor:pointer}.tile strong{display:block;color:var(--gold2);font-size:22px;margin-bottom:6px}.tile span{color:var(--muted);font-size:14px}.tile .emoji{font-size:28px;display:block;margin-bottom:8px}.section-title{color:var(--gold2);font-size:24px;margin:8px 0 14px}.sub{color:var(--muted);margin-top:-8px}.tool-list{display:grid;gap:10px}.tool{width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:13px;padding:15px;font-size:16px;cursor:pointer}.tool:after{content:"›";float:right;color:var(--gold);font-size:23px;line-height:18px}.tool-row{display:flex;align-items:stretch;gap:7px}.tool-row .tool{flex:1}.tool-move{min-width:42px;border:1px solid var(--line);border-radius:11px;background:#342b21;color:var(--gold2);font-size:20px;font-weight:800;cursor:pointer}.tool-move:disabled{opacity:.28;cursor:default}.bar{display:flex;gap:10px;align-items:center;margin-bottom:18px}.back{background:#342b21;color:var(--gold2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:650}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}.panel h3{margin:0 0 12px;color:var(--gold2)}label{display:block;color:var(--muted);font-size:14px;margin:12px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #5a4a36;border-radius:10px;background:#171513;color:var(--text);font:inherit}textarea{min-height:110px;resize:vertical}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{background:var(--gold);color:#21190e;border:0;border-radius:10px;padding:12px 16px;font-weight:750;margin-top:14px;cursor:pointer}.btn.secondary{background:#3a3024;color:var(--gold2);border:1px solid var(--line)}.result{margin-top:14px;padding:14px;background:#171b16;border:1px solid #53623e;border-radius:12px;color:#e4f1d0;font-size:18px;font-weight:700}.small{font-size:13px;color:var(--muted)}.recipe{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:10px 0}.recipe h3{margin:0 0 5px;color:var(--gold2)}.recipe-section{margin-top:13px;padding-top:10px;border-top:1px solid var(--line)}.recipe-section h4{margin:0 0 6px;color:var(--gold2);font-size:16px}.recipe-content{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}.recipe pre{white-space:pre-wrap;font:inherit;color:var(--muted)}.recipe-actions{display:flex;gap:8px;flex-wrap:wrap}.danger{color:#ffb4a6}.hidden{display:none!important}.notice{padding:11px 13px;background:#292319;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:13px;margin:12px 0}
+@media(max-width:440px){.tiles{gap:9px}.tile{min-height:118px;padding:14px}.grid2{grid-template-columns:1fr}}
+</style>
+
+<style id="studioZoomStyles">
+#studioZoomControls{position:absolute;right:14px;top:50%;bottom:auto;transform:translateY(-50%);z-index:2;display:inline-flex;flex:0 0 auto;align-items:center;gap:3px;padding:3px;background:rgba(35,27,20,.96);border:1px solid #80633e;border-radius:14px;box-shadow:0 3px 14px #0008;color:#f5dfb5;font:700 14px/1 system-ui,sans-serif}
+#studioZoomControls button{min-width:27px;min-height:27px;border:1px solid #9a7540;border-radius:10px;background:#3a2c1e;color:#ffe0a0;font:700 21px/1 system-ui,sans-serif;padding:5px}
+#studioZoomValue{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:480px){#studioZoomControls{gap:2px;padding:2px}#studioZoomControls button{min-width:25px;min-height:25px;font-size:17px}#studioZoomValue{min-width:30px;font-size:11px}}
+</style>
+</head>
+<body>
+<header><h1>The Brewing Studio</h1><p>Wine · Mead · Cider · Beer</p></header>
+<main>
+<section id="home" class="screen active">
+  <div class="tiles">
+    <button class="tile" onclick="openSection('Wine')"><span class="emoji">🍷</span><strong>Wine</strong><span>Your wine recipes</span></button>
+    <button class="tile" onclick="openSection('Mead')"><span class="emoji">🍯</span><strong>Mead</strong><span>Your mead recipes</span></button>
+    <button class="tile" onclick="openSection('Cider')"><span class="emoji">🍎</span><strong>Cider</strong><span>Your cider recipes</span></button>
+    <button class="tile" onclick="openSection('Beer')"><span class="emoji">🍺</span><strong>Beer</strong><span>Your beer recipes</span></button>
+  </div>
+  <div class="tiles" style="margin-top:13px">
+    <button class="tile" onclick="showTools()"><span class="emoji">🛠️</span><strong>Tools</strong><span>All brewing calculators and utilities</span></button>
+    <button class="tile" onclick="showBackup()"><span class="emoji">💾</span><strong>Backup &amp; Restore</strong><span>Save or restore your studio data</span></button>
+  </div>
+</section>
+<section id="section" class="screen"><div class="bar"><button class="back" onclick="goHome()">← Home</button><h2 id="sectionName" class="section-title"></h2></div><p class="sub">Recipes in this category.</p><div id="sectionRecipes"></div><button class="btn secondary" onclick="openRecipeManagerForSection()">＋ Add or import recipe</button></section><section id="tools" class="screen"><div class="bar"><button class="back" onclick="goHome()">← Home</button><h2 class="section-title">Tools</h2></div><p class="sub">All brewing tools are together in one list. Use the arrows to move any tool up or down.</p><div id="toolsGroups"></div><div class="panel"><h3>Recipe management</h3><p class="small">Import, add, edit or manage all your recipes.</p><button class="btn" onclick="showRecipes()">Open Recipe Manager</button><hr style="border-color:var(--line);margin:18px 0"><p class="small">Permanently remove every saved Brewing Studio recipe. Your tools and settings will remain.</p><button class="btn secondary danger" onclick="deleteAllRecipes()">Delete All Recipes</button></div></section>
+<section id="toolPage" class="screen"><div class="bar"><button class="back" onclick="backToSection()">← Back</button><h2 id="toolTitle" class="section-title"></h2></div><div id="toolBody"></div></section>
+<section id="recipes" class="screen"><div class="bar"><button class="back" onclick="goHome()">← Home</button><h2 class="section-title">Recipe Manager</h2></div>
+<div class="panel"><h3>Import a recipe</h3><p class="small">Choose a PDF, text file, JSON recipe file, or CSV. PDF text is extracted and placed into editable recipe fields before saving.</p>
+<input id="recipeFile" type="file" accept=".pdf,.txt,.text,.json,.csv,application/pdf,text/plain,application/json,text/csv">
+<div class="notice">For scanned or photo-only PDFs, the text may not extract. You can still paste the recipe into the fields below.</div>
+<div id="pdfStatus" class="small"></div>
+</div>
+<div class="panel" id="recipeEditor"><h3 id="recipeEditorTitle">Add or edit recipe</h3>
+<label>Recipe name</label><input id="rName" placeholder="e.g. Blackberry Wine">
+<label>Type</label><select id="rType"><option>Wine</option><option>Mead</option><option>Cider</option><option>Beer</option><option>Other</option></select>
+<label>Description</label><textarea id="rDesc" placeholder="Short description"></textarea>
+<label>Ingredients</label><textarea id="rIngredients" placeholder="Ingredient quantities, one per line"></textarea>
+<label>Directions</label><textarea id="rDirections" placeholder="Steps, one per line"></textarea>
+<label>Source / website link</label><input id="rSource" placeholder="https://...">
+<button class="btn" onclick="saveRecipe()">Save Recipe</button><button class="btn secondary" onclick="clearRecipeForm()">Clear</button>
+</div><h3 class="section-title" style="font-size:20px">Saved recipes</h3><div id="recipeList"></div>
+</section>
+<section id="recipeDetail" class="screen"><div class="bar"><button class="back" onclick="backFromRecipeDetail()">← Back</button><h2 class="section-title">Recipe</h2></div><div id="recipeDetailBody"></div></section>
+<section id="backup" class="screen"><div class="bar"><button class="back" onclick="goHome()">← Home</button><h2 class="section-title">Backup &amp; Restore</h2></div><div class="panel"><h3>Backup your recipes</h3><p class="small">Download your recipes as a JSON backup file.</p><button class="btn" type="button" onclick="exportBackup()">Download Backup</button><p id="backupStatus" class="small" aria-live="polite"></p><div id="backupDownloadArea"></div></div><div class="panel"><h3>Restore recipes</h3><label for="backupFile">Select a previous Studio backup (.json)</label><input id="backupFile" type="file" accept=".json,application/json"><button class="btn" type="button" onclick="importBackup()">Restore Backup</button><p id="restoreStatus" class="small" aria-live="polite"></p></div></section>
+</main>
+<script>
+const sections={
+ Wine:["ABV Calculator","Sugar to Raise ABV","Sweetness & Back-Sweetening","Wine Batch Scaling"],
+ Mead:["ABV Calculator","Honey to Raise ABV","Sweetness & Back-Sweetening","Mead Batch Scaling"],
+ Cider:["ABV Calculator","Sugar to Raise ABV","Sweetness & Back-Sweetening","Cider Batch Scaling"],
+ Beer:["ABV Calculator","Priming Sugar Calculator","Batch Volume Scaling","Hydrometer Temperature Correction"]
+};
+const allBrewingTools=["ABV Calculator","Sugar to Raise ABV","Honey to Raise ABV","Sweetness & Back-Sweetening","Wine Batch Scaling","Mead Batch Scaling","Cider Batch Scaling","Priming Sugar Calculator","Batch Volume Scaling","Hydrometer Temperature Correction"];
+let currentSection="Wine",currentRecipeId=null,selectedBrewingRecipeId=null,recipeReturnScreen="recipes";
+const $=id=>document.getElementById(id);
+let brewingNavIndex=history.state&&history.state.brewingStudio&&Number.isFinite(history.state.navIndex)?history.state.navIndex:0;
+let brewingNavMax=brewingNavIndex;
+function show(id,addHistory=true){if(addHistory){brewingNavIndex++;brewingNavMax=Math.max(brewingNavMax,brewingNavIndex);history.pushState({brewingStudio:true,screen:id,section:currentSection,navIndex:brewingNavIndex},'', '#'+id)}document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');window.scrollTo(0,0)}
+function restoreBrewingScreen(event){const state=event.state;if(state&&state.brewingStudio){if(state.section)currentSection=state.section;if(Number.isFinite(state.navIndex))brewingNavIndex=state.navIndex;const target=$(state.screen||'home');if(target){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));target.classList.add('active');window.scrollTo(0,0)}}else{brewingNavIndex=0;show('home',false);history.replaceState({brewingStudio:true,screen:'home',section:currentSection,navIndex:0},'','#home')}}
+window.addEventListener('popstate',restoreBrewingScreen);
+if(!history.state||!history.state.brewingStudio){history.replaceState({brewingStudio:true,screen:'home',section:currentSection,navIndex:0},'','#home')}else{brewingNavIndex=Number.isFinite(history.state.navIndex)?history.state.navIndex:0;brewingNavMax=brewingNavIndex}
+let brewingTouchStart=null;
+document.addEventListener('touchstart',event=>{const t=event.changedTouches&&event.changedTouches[0];if(!t)return;if(event.target.closest&&event.target.closest('button,a,input,textarea,select,[contenteditable="true"]')){brewingTouchStart=null;return}brewingTouchStart={x:t.clientX,y:t.clientY}},{passive:true});
+document.addEventListener('touchend',event=>{if(!brewingTouchStart)return;const t=event.changedTouches&&event.changedTouches[0];if(!t){brewingTouchStart=null;return}const dx=t.clientX-brewingTouchStart.x,dy=t.clientY-brewingTouchStart.y;brewingTouchStart=null;if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.35)return;if(dx>0){history.back()}else if(brewingNavIndex<brewingNavMax){history.forward()}},{passive:true});
+function goHome(){show('home')}
+function showBackup(){const a=$('backupStatus'),b=$('restoreStatus'),area=$('backupDownloadArea');if(a)a.textContent='';if(b)b.textContent='';if(area)area.innerHTML='';show('backup')}
+function openSection(s){currentSection=s;$('sectionName').textContent=s;renderSectionRecipes(s);show('section')}
+function renderSectionRecipes(s){let host=$('sectionRecipes');host.innerHTML='';let a=getRecipes().filter(r=>(r.type||'Other').toLowerCase()===s.toLowerCase());if(!a.length){host.innerHTML='<p class="small">No '+s.toLowerCase()+' recipes saved yet. Use “Add or import recipe” to add one.</p>';return}a.forEach(r=>host.appendChild(recipeCard(r)))}
+function openRecipeManagerForSection(){showRecipes();$('rType').value=currentSection}
+function getOrderedBrewingTools(){let base=[...allBrewingTools];try{let saved=JSON.parse(localStorage.getItem('brewingStudioToolOrderAll')||'null');if(!Array.isArray(saved)){let old=JSON.parse(localStorage.getItem('brewingStudioToolOrder')||'{}')||{};saved=[];['Wine','Mead','Cider','Beer'].forEach(k=>{if(Array.isArray(old[k]))old[k].forEach(x=>{if(base.includes(x)&&!saved.includes(x))saved.push(x)})});}let valid=saved.filter(x=>base.includes(x));let merged=[...valid,...base.filter(x=>!valid.includes(x))];localStorage.setItem('brewingStudioToolOrderAll',JSON.stringify(merged));return merged}catch(e){return base}}
+function moveBrewingTool(index,delta){let a=getOrderedBrewingTools(),to=index+delta;if(to<0||to>=a.length)return;[a[index],a[to]]=[a[to],a[index]];localStorage.setItem('brewingStudioToolOrderAll',JSON.stringify(a));showTools(false)}
+function showTools(addHistory=true){let host=$('toolsGroups');host.innerHTML='';let list=document.createElement('div');list.className='tool-list';getOrderedBrewingTools().forEach((t,i)=>{let row=document.createElement('div');row.className='tool-row';let b=document.createElement('button');b.className='tool';b.textContent=t;b.onclick=()=>openTool(t,'All');let up=document.createElement('button');up.className='tool-move';up.type='button';up.textContent='↑';up.title='Move '+t+' up';up.disabled=i===0;up.onclick=()=>moveBrewingTool(i,-1);let down=document.createElement('button');down.className='tool-move';down.type='button';down.textContent='↓';down.title='Move '+t+' down';down.disabled=i===allBrewingTools.length-1;down.onclick=()=>moveBrewingTool(i,1);row.append(b,up,down);list.appendChild(row)});host.appendChild(list);if(addHistory)show('tools')}
+function backToSection(){show('tools')}
+function openTool(t,category=currentSection){currentSection=category;$('toolTitle').textContent=t;$('toolBody').innerHTML=toolMarkup(t,category);show('toolPage')}
+function unitOptions(){return '<option value="L">Litres (L)</option><option value="US">US gallons (US gal)</option><option value="IMP">Imperial gallons (Imp gal)</option>'}
+function volumeField(label,id='volume'){return `<label>${label}</label><div class="grid2"><input id="${id}" type="number" min="0" step="any" placeholder="Enter volume"><select id="${id}Unit">${unitOptions()}</select></div>`}
+function toolMarkup(t,s){
+ if(t==='ABV Calculator')return `<div class="panel"><h3>Estimate alcohol by volume</h3><div class="grid2"><div><label>Original gravity (OG)</label><input id="og" type="number" step=".001" placeholder="1.090"></div><div><label>Final gravity (FG)</label><input id="fg" type="number" step=".001" placeholder="1.010"></div></div><button class="btn" onclick="calcABV()">Calculate ABV</button><div id="out"></div><p class="small">Estimate: (OG − FG) × 131.25. Actual results can vary by recipe and fermentation.</p></div>`;
+ if(t==='Sugar to Raise ABV'||t==='Honey to Raise ABV')return `<div class="panel"><h3>${t}</h3>${volumeField('Batch volume')}<div class="grid2"><div><label>Current ABV (%)</label><input id="current" type="number" step=".1"></div><div><label>Target ABV (%)</label><input id="target" type="number" step=".1"></div></div><button class="btn" onclick="calcRaise('${t}')">Calculate addition</button><div id="out"></div><p class="small">Approximate planning estimate only. Sugar/honey yield varies; confirm with gravity readings and your recipe.</p></div>`;
+ if(t==='Sweetness & Back-Sweetening')return `<div class="panel"><h3>Sweetener estimate</h3>${volumeField('Batch volume')}<div class="grid2"><div><label>Desired increase (g/L)</label><input id="sweet" type="number" step=".1" placeholder="10"></div><div><label>Sweetener</label><select id="sweetType"><option value="sugar">Sugar</option><option value="honey">Honey</option></select></div></div><button class="btn" onclick="calcSweet()">Calculate</button><div id="out"></div><p class="small">Approximate mass estimate; honey is treated as about 80% fermentable sugar by weight.</p></div>`;
+ if(t.includes('Batch Scaling')||t==='Batch Volume Scaling')return `<div class="panel"><h3>Scale a batch</h3>${volumeField('Original batch volume','original')} ${volumeField('New target volume','targetVol')}<button class="btn" onclick="calcScale()">Calculate scaling factor</button><div id="out"></div><p class="small">Multiply each ingredient quantity by the factor shown.</p></div>`;
+ if(t==='Priming Sugar Calculator')return `<div class="panel"><h3>Priming sugar</h3>${volumeField('Beer volume')}<label>Desired carbonation (volumes CO₂)</label><input id="co2" type="number" step=".1" placeholder="2.4"><label>Beer temperature at packaging (°C)</label><input id="temp" type="number" step=".1" value="20"><button class="btn" onclick="calcPriming()">Calculate priming sugar</button><div id="out"></div><p class="small">Estimate for sucrose (table sugar). Use a validated recipe and account for residual CO₂.</p></div>`;
+ if(t==='Hydrometer Temperature Correction')return `<div class="panel"><h3>Hydrometer correction</h3><div class="grid2"><div><label>Observed gravity</label><input id="gravity" type="number" step=".001" placeholder="1.050"></div><div><label>Sample temperature (°C)</label><input id="sampleTemp" type="number" step=".1" placeholder="25"></div></div><label>Hydrometer calibration temperature (°C)</label><select id="calTemp"><option value="20">20°C</option><option value="15.6">15.6°C (60°F)</option></select><button class="btn" onclick="calcHydro()">Correct gravity</button><div id="out"></div></div>`;
+ return '<div class="panel">Tool unavailable.</div>';
+}
+function litres(v,u){return u==='US'?v*3.785411784:u==='IMP'?v*4.54609:v}
+function fmt(n,d=2){return Number(n).toFixed(d)}
+function calcABV(){let a=+$('og').value,b=+$('fg').value;if(!a||!b||a<=b){$('out').innerHTML='<div class="result">Enter valid OG and FG values (OG must be higher).</div>';return}$('out').innerHTML=`<div class="result">Estimated ABV: ${fmt((a-b)*131.25,2)}%</div>`}
+function calcRaise(t){let v=litres(+$('volume').value,$('volumeUnit').value),a=+$('current').value,b=+$('target').value;if(v<=0||b<=a){$('out').innerHTML='<div class="result">Enter a batch volume and a target ABV higher than the current ABV.</div>';return}let grams=v*(b-a)*16.5/(t.startsWith('Honey')?.8:1);$('out').innerHTML=`<div class="result">Approx. ${fmt(grams,0)} g ${t.startsWith('Honey')?'honey':'sugar'} total (${fmt(grams/1000,2)} kg)</div><p class="small">Volume normalized to ${fmt(v,2)} L for calculation.</p>`}
+function calcSweet(){let v=litres(+$('volume').value,$('volumeUnit').value),g=+$('sweet').value,typ=$('sweetType').value;if(v<=0||g<0){$('out').innerHTML='<div class="result">Enter a valid volume and sweetness increase.</div>';return}let mass=v*g/(typ==='honey'?.8:1);$('out').innerHTML=`<div class="result">Approx. ${fmt(mass,0)} g ${typ==='honey'?'honey':'sugar'} (${fmt(mass/1000,2)} kg)</div>`}
+function calcScale(){let a=litres(+$('original').value,$('originalUnit').value),b=litres(+$('targetVol').value,$('targetVolUnit').value);if(a<=0||b<=0){$('out').innerHTML='<div class="result">Enter both batch volumes.</div>';return}$('out').innerHTML=`<div class="result">Scaling factor: ${fmt(b/a,3)}×<br>New batch: ${fmt(b,2)} L</div>`}
+function calcPriming(){let v=litres(+$('volume').value,$('volumeUnit').value),c=+$('co2').value,t=+$('temp').value;if(v<=0||c<=0){$('out').innerHTML='<div class="result">Enter valid values.</div>';return}let residual=3.0378-.050062*t+.00026555*t*t;let grams=Math.max(0,c-residual)*4*v;$('out').innerHTML=`<div class="result">Approx. ${fmt(grams,1)} g table sugar</div><p class="small">Approximate only. Verify carbonation targets and bottling safety.</p>`}
+function calcHydro(){let g=+$('gravity').value,t=+$('sampleTemp').value,cal=+$('calTemp').value;if(g<1||!Number.isFinite(t)){$('out').innerHTML='<div class="result">Enter a gravity and sample temperature.</div>';return}let corr=1.00130346-.000134722124*t+.00000204052596*t*t-.00000000232820948*t*t*t;let base=1.00130346-.000134722124*cal+.00000204052596*cal*cal-.00000000232820948*cal*cal*cal;let corrected=1+(g-1)*corr/base;$('out').innerHTML=`<div class="result">Corrected gravity: ${fmt(corrected,3)}</div>`}
+function showRecipes(){renderRecipes();show('recipes')}
+function getRecipes(){try{if(!localStorage.getItem('tbkRecipeClear_v1_brewing')){localStorage.removeItem('brewingStudioRecipes');localStorage.setItem('tbkRecipeClear_v1_brewing','1')}let a=JSON.parse(localStorage.getItem('brewingStudioRecipes')||'[]');let changed=false;a=a.map(r=>{if(r&&(!r.ingredients&&!r.directions&&!r.source)&&((r.name||'').length>90||(r.description||'').length>180)){let parsed=parseRecipeText([r.name,r.description].filter(Boolean).join(' '),r.name||'Imported recipe');if(parsed.ingredients||parsed.directions||parsed.source){changed=true;return {...r,name:parsed.name||r.name,description:parsed.description||'',ingredients:parsed.ingredients||'',directions:parsed.directions||'',source:parsed.source||''}}}return r});if(changed)localStorage.setItem('brewingStudioRecipes',JSON.stringify(a));return a}catch{return []}}
+function setRecipes(a){localStorage.setItem('brewingStudioRecipes',JSON.stringify(a))}
+function deleteAllRecipes(){const count=getRecipes().length;if(!count){alert('There are no recipes to delete.');return}if(!confirm('Permanently delete all '+count+' recipes from The Brewing Studio? This cannot be undone.'))return;setRecipes([]);renderRecipes();if($('section').classList.contains('active'))renderSectionRecipes(currentSection);alert('All Brewing Studio recipes have been deleted.')}
+function editRecipe(id){const r=getRecipes().find(x=>String(x.id)===String(id));if(!r){alert('This recipe could not be found.');return}currentRecipeId=r.id;$('rName').value=r.name||'';$('rType').value=r.type||'Other';$('rDesc').value=r.description||'';$('rIngredients').value=r.ingredients||'';$('rDirections').value=r.directions||'';$('rSource').value=r.source||'';const heading=$('recipeEditorTitle');if(heading)heading.textContent='Edit recipe';show('recipes');const editor=$('recipeEditor');if(editor)editor.scrollIntoView({behavior:'smooth',block:'start'});$('rName').focus();}
+function openBrewingRecipe(id,from){const r=getRecipes().find(x=>String(x.id)===String(id));if(!r)return;selectedBrewingRecipeId=r.id;recipeReturnScreen=from||'recipes';renderBrewingRecipeDetail(r);show('recipeDetail')}
+function backFromRecipeDetail(){show(recipeReturnScreen||'recipes');}
+function deleteRecipe(id){const r=getRecipes().find(x=>String(x.id)===String(id));if(!r)return;if(!confirm('Delete “'+r.name+'” from The Brewing Studio? This cannot be undone.'))return;setRecipes(getRecipes().filter(x=>String(x.id)!==String(id)));selectedBrewingRecipeId=null;renderRecipes();if($('section').classList.contains('active'))renderSectionRecipes(currentSection);show(recipeReturnScreen||'recipes');}
+function renderBrewingRecipeDetail(r){const host=$('recipeDetailBody');host.innerHTML='';const title=document.createElement('h2');title.className='recipeTitle';title.textContent=r.name||'Untitled recipe';const meta=document.createElement('div');meta.className='small';meta.textContent=r.type||'Other';const actions=document.createElement('div');actions.className='recipe-actions';const del=document.createElement('button');del.className='btn secondary danger';del.textContent='Delete recipe';del.onclick=()=>deleteRecipe(r.id);actions.append(del);host.append(title,meta,actions);[['Description',r.description],['Ingredients',r.ingredients],['Directions',r.directions],['Source',r.source]].forEach(([label,value])=>{if(value&&String(value).trim()){const sec=document.createElement('section');sec.className='panel recipe-section';const heading=document.createElement('h3');heading.textContent=label;const body=document.createElement('div');body.className='recipe-content';body.textContent=value;if(label==='Source'&&(/^https?:\/\//i).test(String(value).trim())){const a=document.createElement('a');a.href=String(value).trim();a.target='_blank';a.rel='noopener';a.textContent=String(value).trim();body.textContent='';body.appendChild(a)}sec.append(heading,body);host.appendChild(sec)}});}
+function saveRecipe(){let name=$('rName').value.trim();if(!name){alert('Please enter a recipe name.');return}let a=getRecipes(),r={id:currentRecipeId||Date.now(),name,type:$('rType').value,description:$('rDesc').value,ingredients:$('rIngredients').value,directions:$('rDirections').value,source:$('rSource').value};let i=a.findIndex(x=>x.id===r.id);if(i>=0)a[i]=r;else a.push(r);setRecipes(a);clearRecipeForm();renderRecipes();if($('section').classList.contains('active'))renderSectionRecipes(currentSection)}
+function clearRecipeForm(){currentRecipeId=null;['rName','rDesc','rIngredients','rDirections','rSource'].forEach(id=>$(id).value='');$('rType').value='Wine';const heading=$('recipeEditorTitle');if(heading)heading.textContent='Add or edit recipe'}
+function recipeCard(r){let d=document.createElement('div');d.className='recipe';let h=document.createElement('h3');h.textContent=r.name;let meta=document.createElement('div');meta.className='small';meta.textContent=r.type||'Other';d.append(h,meta);[['Description',r.description],['Ingredients',r.ingredients],['Directions',r.directions],['Source',r.source]].forEach(([label,value])=>{if(value&&String(value).trim()){let sec=document.createElement('div');sec.className='recipe-section';let sh=document.createElement('h4');sh.textContent=label;let body=document.createElement('div');body.className='recipe-content';body.textContent=value;sec.append(sh,body);d.appendChild(sec)}});let actions=document.createElement('div');actions.className='recipe-actions';let view=document.createElement('button');view.className='btn primary';view.textContent='View recipe';view.onclick=()=>openBrewingRecipe(r.id,$('section').classList.contains('active')?'section':'recipes');let edit=document.createElement('button');edit.className='btn secondary';edit.textContent='Edit';edit.onclick=()=>editRecipe(r.id);let del=document.createElement('button');del.className='btn secondary danger';del.textContent='Delete';del.onclick=()=>deleteRecipe(r.id);actions.append(view,edit,del);d.append(actions);return d}
+function renderRecipes(){let a=getRecipes();$('recipeList').innerHTML='';if(!a.length){$('recipeList').innerHTML='<p class="small">No recipes saved yet.</p>';return}a.forEach(r=>$('recipeList').appendChild(recipeCard(r)))}
+let brewingBackupObjectUrl=null;
+function exportBackup(){
+ const status=$('backupStatus'),area=$('backupDownloadArea');
+ try{
+  const payload={app:'The Brewing Studio',version:4,createdAt:new Date().toISOString(),recipes:getRecipes(),toolOrder:getOrderedBrewingTools(),zoom:Number(localStorage.getItem('brewingStudioZoom')||100)};
+  const json=JSON.stringify(payload,null,2);
+  if(!json)throw new Error('The backup could not be prepared.');
+  const blob=new Blob([json],{type:'application/json;charset=utf-8'});
+  if(brewingBackupObjectUrl)URL.revokeObjectURL(brewingBackupObjectUrl);
+  brewingBackupObjectUrl=URL.createObjectURL(blob);
+  area.innerHTML='';
+  const link=document.createElement('a');
+  link.href=brewingBackupObjectUrl;
+  link.download='the-brewing-studio-backup.json';
+  link.className='btn';
+  link.style.display='inline-block';
+  link.style.textDecoration='none';
+  link.textContent='Save Backup File';
+  area.appendChild(link);
+  status.textContent='Backup prepared: '+payload.recipes.length+' recipes, tool order and zoom setting. Tap “Save Backup File” if the download does not start automatically.';
+  // Keep the link available for Android browsers that block scripted downloads.
+  try{link.click()}catch(e){}
+ }catch(e){status.textContent='Backup failed: '+(e&&e.message?e.message:String(e));}
+}
+async function importBackup(){
+ const input=$('backupFile'),f=input&&input.files&&input.files[0],status=$('restoreStatus');
+ if(!f){status.textContent='Please choose a backup JSON file first.';return}
+ try{
+  let raw;
+  if(typeof f.text==='function')raw=await f.text();
+  else raw=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('The selected file could not be read.'));reader.readAsText(f)});
+  const j=JSON.parse(raw);
+  if(!j||typeof j!=='object'||!Array.isArray(j.recipes))throw new Error('This is not a valid Brewing Studio backup. Choose a JSON backup made by The Brewing Studio.');
+  if(!confirm('Restore '+j.recipes.length+' recipes? This will replace the recipes currently saved in this Studio.'))return;
+  // Validate and normalize before changing any stored data.
+  const recipes=j.recipes.filter(r=>r&&typeof r==='object'&&typeof r.name==='string').map(r=>({id:r.id??Date.now()+Math.random(),name:r.name,type:r.type||'Other',description:r.description||'',ingredients:r.ingredients||'',directions:r.directions||'',source:r.source||''}));
+  setRecipes(recipes);
+  if(Array.isArray(j.toolOrder)){
+   const valid=j.toolOrder.filter(x=>allBrewingTools.includes(x));
+   localStorage.setItem('brewingStudioToolOrderAll',JSON.stringify([...new Set(valid),...allBrewingTools.filter(x=>!valid.includes(x))]));
+  }
+  if(j.zoom!==undefined&&Number.isFinite(Number(j.zoom)))localStorage.setItem('brewingStudioZoom',String(Math.max(80,Math.min(150,Number(j.zoom)))));
+  status.textContent='Restore complete. '+recipes.length+' recipes loaded.';
+  renderRecipes();
+  if($('section').classList.contains('active'))renderSectionRecipes(currentSection);
+  if($('tools').classList.contains('active'))showTools(false);
+  // Refresh the zoom value immediately if the saved zoom was restored.
+  const zoomValue=document.getElementById('studioZoomValue');
+  if(zoomValue&&j.zoom!==undefined){const z=Math.max(80,Math.min(150,Number(j.zoom)));document.documentElement.style.zoom=String(z/100);zoomValue.textContent=z+'%';}
+ }catch(e){status.textContent='Restore failed: '+(e&&e.message?e.message:String(e));}
+}
+function parseRecipeText(text,filename){
+ let clean=String(text||'').replace(/\r/g,'').replace(/[ \t]+/g,' ').replace(/\n{2,}/g,'\n').trim();
+ const markers=[
+  {key:'description',re:/(?:^|\s)(?:description|overview)\s*:?\s*/ig},
+  {key:'ingredients',re:/(?:^|\s)(?:ingredients|what you need|bill of materials)\s*:?\s*/ig},
+  {key:'directions',re:/(?:^|\s)(?:directions|instructions|method|procedure|steps)\s*:?\s*/ig},
+  {key:'source',re:/(?:^|\s)(?:source|reference|website)\s*:?\s*/ig}
+ ];
+ let found=[];
+ markers.forEach(m=>{let match;while((match=m.re.exec(clean))!==null){found.push({key:m.key,start:match.index,end:m.re.lastIndex,labelStart:match.index+(match[0].startsWith(' ')?1:0)});if(m.re.lastIndex===match.index)m.re.lastIndex++}});
+ found.sort((a,b)=>a.start-b.start);
+ // Use the first occurrence of each section heading, in document order.
+ let unique=[],seen=new Set();
+ found.forEach(x=>{if(!seen.has(x.key)){seen.add(x.key);unique.push(x)}});
+ let first=unique.length?unique[0].labelStart:-1;
+ let titlePart=(first>=0?clean.slice(0,first):clean).trim();
+ let name=(titlePart.split(/\n/)[0]||filename.replace(/\.[^.]+$/,'')).trim();
+ // Strip common app-export metadata from the title/description boundary.
+ name=name.replace(/\s+(?:My Recipe Book|Brewing)\s*[·|•].*$/i,'').trim()||filename.replace(/\.[^.]+$/,'');
+ let result={name,description:'',ingredients:'',directions:'',source:''};
+ if(unique.length){
+   unique.forEach((m,i)=>{
+     let next=unique[i+1];
+     let value=clean.slice(m.end,next?next.start:clean.length).trim();
+     // Remove common export labels that are not recipe prose.
+     value=value.replace(/^(?:My Recipe Book\s*[·|•]\s*Brewing\s*)/i,'').trim();
+     if(!result[m.key]) result[m.key]=value;
+     else result[m.key]+='\n'+value;
+   });
+   // If the text before the first section heading contains meaningful prose,
+   // use it as the description only when no explicit description was found.
+   if(!result.description&&titlePart.length>name.length) result.description=titlePart.slice(name.length).trim();
+ }else{
+   result.description=clean.slice(name.length).trim();
+ }
+ return result;
+}
+$('recipeFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;$('pdfStatus').textContent='Reading '+f.name+'…';try{let text='';if(f.name.toLowerCase().endsWith('.json')){let j=JSON.parse(await f.text());let r=j.recipe||j;if(r.name){$('rName').value=r.name;$('rType').value=r.type||'Wine';$('rDesc').value=r.description||'';$('rIngredients').value=r.ingredients||'';$('rDirections').value=r.directions||'';$('rSource').value=r.source||'';$('pdfStatus').textContent='Recipe loaded. Review the fields, then tap Save Recipe.';return}throw Error('JSON recipe did not contain a recipe name.')}else if(f.name.toLowerCase().endsWith('.pdf')){if(!window.pdfjsLib){await loadPdfJs()}let buf=await f.arrayBuffer(),pdf=await pdfjsLib.getDocument({data:buf}).promise,parts=[];for(let n=1;n<=pdf.numPages;n++){let page=await pdf.getPage(n),c=await page.getTextContent();parts.push(c.items.map(x=>x.str).join(' '))}text=parts.join('\n')}else if(f.name.toLowerCase().endsWith('.csv')){text=await f.text();let rows=text.split(/\r?\n/);let vals=rows.map(x=>x.split(','));let obj={};vals.forEach(row=>{if(row.length>1)obj[row[0].trim().toLowerCase()]=row.slice(1).join(',').trim()});$('rName').value=obj.name||f.name;$('rType').value=obj.type||'Wine';$('rDesc').value=obj.description||'';$('rIngredients').value=obj.ingredients||'';$('rDirections').value=obj.directions||'';$('rSource').value=obj.source||'';$('pdfStatus').textContent='CSV loaded. Review the fields, then tap Save Recipe.';return}else{text=await f.text()}let r=parseRecipeText(text,f.name);$('rName').value=r.name;$('rDesc').value=r.description;$('rIngredients').value=r.ingredients;$('rDirections').value=r.directions;$('rSource').value=r.source;$('pdfStatus').textContent='Imported text for review. Check the sections and save the recipe.'}catch(err){$('pdfStatus').textContent='Import could not be completed: '+err.message+'. Try a text-based PDF or paste the recipe manually.'}});
+function loadPdfJs(){return new Promise((resolve,reject)=>{let s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';resolve()};s.onerror=()=>reject(Error('PDF reader could not load. Connect to the internet and try again.'));document.head.appendChild(s)})}
+</script>
+
+<script id="studioZoomScript">
+(()=>{
+ const KEY='brewingStudioZoom';
+ let level=Number(localStorage.getItem(KEY)||'100');
+ if(!Number.isFinite(level)) level=100;
+ level=Math.max(80,Math.min(150,level));
+ const dock=document.createElement('div');dock.id='studioZoomControls';dock.setAttribute('aria-label','Page zoom controls');
+ dock.innerHTML='<button type="button" aria-label="Zoom out" title="Zoom out">−</button><span id="studioZoomValue" aria-live="polite"></span><button type="button" aria-label="Zoom in" title="Zoom in">+</button>';
+ function apply(){document.documentElement.style.zoom=(level/100);dock.querySelector('#studioZoomValue').textContent=level+'%';localStorage.setItem(KEY,String(level));}
+ const buttons=dock.querySelectorAll('button');
+ buttons[0].addEventListener('click',()=>{level=Math.max(80,level-10);apply()});
+ buttons[1].addEventListener('click',()=>{level=Math.min(150,level+10);apply()});
+ buttons[2].addEventListener('click',()=>{level=100;apply()});
+ function place(){const h=document.querySelector('body > header');if(h){h.appendChild(dock)}else document.body.appendChild(dock)}
+ document.addEventListener('DOMContentLoaded',place);
+ if(document.readyState!=='loading') place();
+ apply();
+})();
+</script>
+<footer style="margin:28px auto 12px;padding:14px 10px;text-align:center;color:#b9aa8b;font-size:12px;border-top:1px solid rgba(201,164,91,.25)">Copyright © 2026 TBK's Kitchen Studio. All rights reserved.</footer>
+<div id="brewingStudioUpdateNotice" role="status" aria-live="polite" style="display:none;position:fixed;z-index:99999;left:50%;bottom:18px;transform:translateX(-50%);width:min(440px,calc(100vw - 28px));box-sizing:border-box;padding:16px;border:1px solid #c9a45b;border-radius:14px;background:#211d17;color:#f7f0df;box-shadow:0 8px 30px #0009;font:14px/1.45 system-ui,sans-serif">
+ <strong>The Brewing Studio Update Available</strong>
+ <p style="margin:8px 0 12px">A newer version is ready. Your saved recipes will stay on this device. Update now or choose Later.</p>
+ <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" id="brewingStudioLater" style="padding:9px 14px;border:1px solid #9c865b;border-radius:8px;background:#332d24;color:#f7f0df">Later</button><button type="button" id="brewingStudioNow" style="padding:9px 14px;border:0;border-radius:8px;background:#c9a45b;color:#211d17;font-weight:700">Update Now</button></div>
+</div>
+<script>
+(() => {
+ if (!("serviceWorker" in navigator)) return;
+ const notice=document.getElementById("brewingStudioUpdateNotice");
+ const later=document.getElementById("brewingStudioLater");
+ const now=document.getElementById("brewingStudioNow");
+ const laterKey="brewingStudio_serviceWorkerUpdateLater_v1";
+ let registration=null;
+ const show=()=>{let postponed=false;try{postponed=localStorage.getItem(laterKey)==="yes"}catch(e){}if(notice&&registration&&registration.waiting&&!postponed)notice.style.display="block"};
+ window.addEventListener("load",async()=>{
+  try{
+   registration=await navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"});
+   show();
+   registration.addEventListener("updatefound",()=>{
+    try{localStorage.removeItem(laterKey)}catch(e){}
+    const installing=registration.installing;
+    if(installing)installing.addEventListener("statechange",()=>{if(installing.state==="installed"&&navigator.serviceWorker.controller)show()});
+   });
+   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")registration.update().catch(()=>{})});
+  }catch(e){console.warn("The Brewing Studio update check failed:",e)}
+ });
+ if(later)later.addEventListener("click",()=>{try{localStorage.setItem(laterKey,"yes")}catch(e){}if(notice)notice.style.display="none"});
+ if(now)now.addEventListener("click",()=>{
+  if(!registration||!registration.waiting)return;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>window.location.reload(),{once:true});
+  registration.waiting.postMessage({type:"SKIP_WAITING"});
+ });
+})();
+</script>
+
+<dialog id="studioInstallWelcome" aria-labelledby="studioInstallTitle" style="width:min(440px,calc(100vw - 28px));max-width:440px;padding:0;border:1px solid #c9a45b;border-radius:18px;background:#211d17;color:#f7f0df;box-shadow:0 18px 55px #000b">
+ <div style="padding:22px 20px 8px;text-align:center">
+  <div aria-hidden="true" style="font-size:48px;line-height:1.2">🍺</div>
+  <h2 id="studioInstallTitle" style="margin:8px 0;color:#f0c66e;font-size:1.45rem">Install The Brewing Studio</h2>
+  <div style="color:#d5c6a7">Your studio, ready whenever you need it.</div>
+ </div>
+ <div style="padding:8px 20px 20px">
+  <p style="line-height:1.5">Add The Brewing Studio to your phone, tablet, or computer for quick access from your home screen or apps list.</p>
+  <button type="button" id="studioInstallAction" style="width:100%;padding:12px;border:0;border-radius:10px;background:#c9a45b;color:#211d17;font-weight:800">⬇ Install The Brewing Studio</button>
+  <div id="studioInstallInstructions" hidden style="margin-top:12px;padding:12px;border:1px solid #574526;border-radius:10px;color:#eee1c6;line-height:1.5"></div>
+  <button type="button" id="studioInstallLater" style="display:block;margin:12px auto 0;padding:9px 16px;border:1px solid #9c865b;border-radius:9px;background:#332d24;color:#f7f0df">Maybe later</button>
+ </div>
+</dialog>
+<script id="studioInstallWelcomeScript">
+(()=>{
+ const dialog=document.getElementById("studioInstallWelcome");
+ const action=document.getElementById("studioInstallAction");
+ const later=document.getElementById("studioInstallLater");
+ const instructions=document.getElementById("studioInstallInstructions");
+ const key="brewingStudio_installInviteSeen_v1";
+ let installPrompt=null;
+ let installed=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+ window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;});
+ window.addEventListener("appinstalled",()=>{installed=true;installPrompt=null;if(dialog.open)dialog.close();try{localStorage.setItem(key,"installed")}catch(e){}});
+ function openInvite(){
+  if(installed||!dialog||dialog.open)return;
+  try{if(localStorage.getItem(key))return}catch(e){}
+  dialog.showModal();
+ }
+ window.addEventListener("load",()=>setTimeout(openInvite,900));
+ later.addEventListener("click",()=>{try{localStorage.setItem(key,"later")}catch(e){}dialog.close()});
+ action.addEventListener("click",async()=>{
+  if(installPrompt){
+   const promptEvent=installPrompt;installPrompt=null;
+   try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice&&choice.outcome==="accepted"){installed=true;try{localStorage.setItem(key,"installed")}catch(e){}dialog.close()}else{instructions.hidden=false;instructions.textContent="No problem. You can install it later from your browser menu using “Install app” or “Add to Home screen”.";}}
+   catch(e){instructions.hidden=false;instructions.textContent="To install, open your browser menu and choose “Install app” or “Add to Home screen”.";}
+   return;
+  }
+  instructions.hidden=false;
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  instructions.textContent=isIOS?"On your iPhone or iPad, tap the Share button in Safari, then choose “Add to Home Screen”.":"Open your browser menu (⋮ on Chrome) and choose “Install app” or “Add to Home screen”. If that option is not shown, this browser may not support app installation.";
+ });
+})();
+</script>
+
+</body></html>

@@ -248,7 +248,7 @@ function toolMarkup(t,s){
 <h3>5. Your cook notes</h3><label>Food / product</label><select id="guideFood"><option>Beef brisket</option><option>Pork shoulder / butt</option><option>Pork ribs</option><option>Pork loin / tenderloin</option><option>Beef roast</option><option>Chicken pieces</option><option>Whole turkey</option><option>Fresh sausage</option><option>Fish fillets</option></select>
 <label>Notes for this cook</label><textarea id="guideNotes" placeholder="Record cut weight, smoker set temperature, actual chamber temperature, start time, wrap time, internal temperature checks and finish time…"></textarea>
 <p class="small">Reference: Health Canada safe internal cooking temperatures. Smoker settings and cook-time ranges are practical planning estimates, not guaranteed times.</p></div>`;
- if(t==='Temperature Probe Log')return \`<div class="panel"><h3>TP960 Bluetooth Connection</h3>
+ if(t==='Temperature Probe Log')return `<div class="panel"><h3>TP960 Bluetooth Connection</h3>
 <p class="small">Connect your TP960 directly to this Smoking Studio page. Keep the TP960 receiver powered on and close the separate TBK TempSpike app before connecting here.</p>
 <div id="tp960Status" class="notice">Not connected. Tap Connect to TP960 to choose your receiver.</div>
 <label>Temperature units</label>
@@ -269,7 +269,7 @@ function toolMarkup(t,s){
 <label>Probe / meat label</label><input id="probeName" placeholder="e.g. Brisket – probe 1">
 <div class="grid2"><div><label>Smoker temperature (°C)</label><input id="pitTemp" type="number" step=".1"></div><div><label>Meat internal temperature (°C) — optional</label><input id="meatTemp" type="number" step=".1" placeholder="Uses live Probe 1 if blank"></div></div>
 <button class="btn" onclick="logProbe()">Add reading to cook log</button><div id="out"></div>
-</div>\`;
+</div>`;
  return '<div class="panel">Tool unavailable.</div>';
 }
 function cureWeight(v,u){return u==='kg'?v*1000:u==='lb'?v*453.59237:v}

@@ -114,7 +114,23 @@
     <button class="tile" onclick="showBackup()"><span class="emoji">💾</span><strong>Backup &amp; Restore</strong><span>Save or restore your smoking and curing recipes</span></button>
   </div>
 </section>
-<section id="section" class="screen"><div class="bar"><button class="back" onclick="goHome()">← Home</button><h2 id="sectionName" class="section-title"></h2></div><p class="sub">Recipes in this category.</p><div id="sectionRecipes"></div><button class="btn secondary" onclick="openRecipeManagerForSection()">＋ Add or import recipe</button></section><section id="tools" class="screen"><div class="bar"><button class="back" onclick="goHome()">← Home</button><h2 class="section-title">Smoking Tools</h2></div><p class="sub">All tools are listed together. Each opens on its own page.</p><div id="toolsGroups"></div><div class="panel"><h3>Recipe management</h3><p class="small">Import, add, edit or manage all your recipes.</p><button class="btn" onclick="showRecipes()">Open Recipe Manager</button><hr style="border-color:var(--line);margin:18px 0"><p class="small">Permanently remove every saved Smoking Studio recipe. Your tools and settings will remain.</p><button class="btn secondary danger" onclick="deleteAllRecipes()">Delete All Recipes</button></div></section>
+<section id="section" class="screen"><div class="bar"><button class="back" onclick="goHome()">← Home</button><h2 id="sectionName" class="section-title"></h2></div><p class="sub">Recipes in this category.</p><div id="sectionRecipes"></div><button class="btn secondary" onclick="openRecipeManagerForSection()">＋ Add or import recipe</button></section><section id="tools" class="screen"><div class="bar"><button class="back" onclick="goHome()">← Home</button><h2 class="section-title">Smoking Tools</h2></div><p class="sub">All tools are listed together. Each opens on its own page.</p><div id="toolsGroups"></div>
+<div class="panel"><h3>TP960 Bluetooth Connection</h3>
+<p class="small">Connect your TP960 directly to this Smoking Studio page. Keep the TP960 receiver powered on and close the separate TBK TempSpike app before connecting here.</p>
+<div id="tp960Status" class="notice">Not connected. Tap Connect to TP960 to choose your receiver.</div>
+<label>Temperature units</label>
+<div class="grid2">
+<button class="btn secondary" type="button" onclick="setTp960Units('C')">°C</button>
+<button class="btn secondary" type="button" onclick="setTp960Units('F')">°F</button>
+</div>
+<button class="btn secondary" type="button" style="width:100%" onclick="setTp960Units('BOTH')">Both °C / °F</button>
+<div id="tp960Readings" class="result">Probe 1: —<br>Probe 2: —<br>Probe 3: —<br>Probe 4: —<br>Ambient: —<br>Battery voltage: —</div>
+<div class="grid2">
+<button class="btn" type="button" onclick="connectTp960()">Connect to TP960</button>
+<button class="btn secondary" type="button" onclick="disconnectTp960()">Disconnect</button>
+</div>
+<p id="tp960Raw" class="small">Bluetooth readings will appear here after a valid notification arrives.</p>
+</div><div class="panel"><h3>Recipe management</h3><p class="small">Import, add, edit or manage all your recipes.</p><button class="btn" onclick="showRecipes()">Open Recipe Manager</button><hr style="border-color:var(--line);margin:18px 0"><p class="small">Permanently remove every saved Smoking Studio recipe. Your tools and settings will remain.</p><button class="btn secondary danger" onclick="deleteAllRecipes()">Delete All Recipes</button></div></section>
 <section id="toolPage" class="screen"><div class="bar"><button class="back" onclick="backToSection()">← Back</button><h2 id="toolTitle" class="section-title"></h2></div><div id="toolBody"></div></section>
 <section id="recipes" class="screen"><div class="bar"><button class="back" onclick="goHome()">← Home</button><h2 class="section-title">Recipe Manager</h2></div>
 <div class="panel"><h3>Import a recipe</h3><p class="small">Choose a PDF, text file, JSON recipe file, or CSV. PDF text is extracted and placed into editable recipe fields before saving.</p>
@@ -140,7 +156,7 @@ const tools=[
  'Equilibrium Cure Calculators',
  'Curing Reference Charts',
  'Smoking Temperature & Time Guide',
- 'Temperature Probe Log'
+ 'Cook Temperature Log'
 ];
 let currentSection="Smoking",currentRecipeId=null;
 let tp960Device=null,tp960NotifyCharacteristic=null,tp960WriteCharacteristic=null;
@@ -248,28 +264,12 @@ function toolMarkup(t,s){
 <h3>5. Your cook notes</h3><label>Food / product</label><select id="guideFood"><option>Beef brisket</option><option>Pork shoulder / butt</option><option>Pork ribs</option><option>Pork loin / tenderloin</option><option>Beef roast</option><option>Chicken pieces</option><option>Whole turkey</option><option>Fresh sausage</option><option>Fish fillets</option></select>
 <label>Notes for this cook</label><textarea id="guideNotes" placeholder="Record cut weight, smoker set temperature, actual chamber temperature, start time, wrap time, internal temperature checks and finish time…"></textarea>
 <p class="small">Reference: Health Canada safe internal cooking temperatures. Smoker settings and cook-time ranges are practical planning estimates, not guaranteed times.</p></div>`;
- if(t==='Temperature Probe Log')return `<div class="panel"><h3>TP960 Bluetooth Connection</h3>
-<p class="small">Connect your TP960 directly to this Smoking Studio page. Keep the TP960 receiver powered on and close the separate TBK TempSpike app before connecting here.</p>
-<div id="tp960Status" class="notice">Not connected. Tap Connect to TP960 to choose your receiver.</div>
-<label>Temperature units</label>
-<div class="grid2">
-<button class="btn secondary" type="button" onclick="setTp960Units('C')">°C</button>
-<button class="btn secondary" type="button" onclick="setTp960Units('F')">°F</button>
-</div>
-<button class="btn secondary" type="button" style="width:100%" onclick="setTp960Units('BOTH')">Both °C / °F</button>
-<div id="tp960Readings" class="result">Probe 1: —<br>Probe 2: —<br>Probe 3: —<br>Probe 4: —<br>Ambient: —<br>Battery voltage: —</div>
-<div class="grid2">
-<button class="btn" type="button" onclick="connectTp960()">Connect to TP960</button>
-<button class="btn secondary" type="button" onclick="disconnectTp960()">Disconnect</button>
-</div>
-<p id="tp960Raw" class="small">Bluetooth readings will appear here after a valid notification arrives.</p>
-</div>
-<div class="panel"><h3>Cook temperature log</h3>
+ if(t==='Cook Temperature Log')return `<div class="panel"><h3>Cook temperature log</h3>
 <p class="small">Enter the smoker/chamber temperature manually. Leave the meat temperature blank to use the live TP960 Probe 1 reading.</p>
 <label>Probe / meat label</label><input id="probeName" placeholder="e.g. Brisket – probe 1">
 <div class="grid2"><div><label>Smoker temperature (°C)</label><input id="pitTemp" type="number" step=".1"></div><div><label>Meat internal temperature (°C) — optional</label><input id="meatTemp" type="number" step=".1" placeholder="Uses live Probe 1 if blank"></div></div>
 <button class="btn" onclick="logProbe()">Add reading to cook log</button><div id="out"></div>
-</div>`;
+`;
  return '<div class="panel">Tool unavailable.</div>';
 }
 function cureWeight(v,u){return u==='kg'?v*1000:u==='lb'?v*453.59237:v}

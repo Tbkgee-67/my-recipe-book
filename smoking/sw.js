@@ -1,4 +1,4 @@
-// smoking-studio-cache-v3-20261221 — force refresh after the Smoking Studio navigation update.
+// smoking-studio-cache-v4-20261222 — force refresh after the TP960 Bluetooth integration.
 const CACHE_NAME = "smoking-studio-cache-v3-20261221";
 self.addEventListener("install", () => {
   // The app's Update Now notice controls when the waiting worker activates.

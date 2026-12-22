@@ -1,5 +1,5 @@
-// smoking-studio-cache-v7-20261222 — force refresh after the TP960 Bluetooth integration.
-const CACHE_NAME = "smoking-studio-cache-v8-20261222";
+// smoking-studio-cache-v9-20261222 — remove the cook temperature log tool.
+const CACHE_NAME = "smoking-studio-cache-v9-20261222";
 self.addEventListener("install", () => {
   // The app's Update Now notice controls when the waiting worker activates.
 });

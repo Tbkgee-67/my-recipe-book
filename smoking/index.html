@@ -143,6 +143,10 @@ const tools=[
  'Temperature Probe Log'
 ];
 let currentSection="Smoking",currentRecipeId=null;
+let tp960Device=null,tp960NotifyCharacteristic=null,tp960WriteCharacteristic=null;
+let tp960LastProbeC=null,tp960LastAmbientC=null,tp960LastBatteryMv=null;
+let tp960DisplayUnits=localStorage.getItem('smokingTp960Units')||'BOTH';
+
 const $=id=>document.getElementById(id);
 function renderScreen(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));const target=$(id);if(target)target.classList.add('active');window.scrollTo(0,0)}
 function show(id,addHistory=true){
@@ -244,7 +248,28 @@ function toolMarkup(t,s){
 <h3>5. Your cook notes</h3><label>Food / product</label><select id="guideFood"><option>Beef brisket</option><option>Pork shoulder / butt</option><option>Pork ribs</option><option>Pork loin / tenderloin</option><option>Beef roast</option><option>Chicken pieces</option><option>Whole turkey</option><option>Fresh sausage</option><option>Fish fillets</option></select>
 <label>Notes for this cook</label><textarea id="guideNotes" placeholder="Record cut weight, smoker set temperature, actual chamber temperature, start time, wrap time, internal temperature checks and finish time…"></textarea>
 <p class="small">Reference: Health Canada safe internal cooking temperatures. Smoker settings and cook-time ranges are practical planning estimates, not guaranteed times.</p></div>`;
- if(t==='Temperature Probe Log')return `<div class="panel"><h3>Manual temperature log</h3><p class="small">Record readings from your own probe. This page does not connect directly to Bluetooth or Wi-Fi probes.</p><label>Probe / meat label</label><input id="probeName" placeholder="e.g. Brisket – probe 1"><div class="grid2"><div><label>Smoker temperature (°C)</label><input id="pitTemp" type="number" step=".1"></div><div><label>Meat internal temperature (°C)</label><input id="meatTemp" type="number" step=".1"></div></div><button class="btn" onclick="logProbe()">Add reading</button><div id="out"></div></div>`;
+ if(t==='Temperature Probe Log')return `<div class="panel"><h3>TP960 Bluetooth Connection</h3>
+<p class="small">Connect your TP960 directly to this Smoking Studio page. Keep the TP960 receiver powered on and close the separate TBK TempSpike app before connecting here.</p>
+<div id="tp960Status" class="notice">Not connected. Tap Connect to TP960 to choose your receiver.</div>
+<label>Temperature units</label>
+<div class="grid2">
+<button class="btn secondary" type="button" onclick="setTp960Units('C')">°C</button>
+<button class="btn secondary" type="button" onclick="setTp960Units('F')">°F</button>
+</div>
+<button class="btn secondary" type="button" style="width:100%" onclick="setTp960Units('BOTH')">Both °C / °F</button>
+<div id="tp960Readings" class="result">Probe 1: —<br>Probe 2: —<br>Probe 3: —<br>Probe 4: —<br>Ambient: —<br>Battery voltage: —</div>
+<div class="grid2">
+<button class="btn" type="button" onclick="connectTp960()">Connect to TP960</button>
+<button class="btn secondary" type="button" onclick="disconnectTp960()">Disconnect</button>
+</div>
+<p id="tp960Raw" class="small">Bluetooth readings will appear here after a valid notification arrives.</p>
+</div>
+<div class="panel"><h3>Cook temperature log</h3>
+<p class="small">Enter the smoker/chamber temperature manually. Leave the meat temperature blank to use the live TP960 Probe 1 reading.</p>
+<label>Probe / meat label</label><input id="probeName" placeholder="e.g. Brisket – probe 1">
+<div class="grid2"><div><label>Smoker temperature (°C)</label><input id="pitTemp" type="number" step=".1"></div><div><label>Meat internal temperature (°C) — optional</label><input id="meatTemp" type="number" step=".1" placeholder="Uses live Probe 1 if blank"></div></div>
+<button class="btn" onclick="logProbe()">Add reading to cook log</button><div id="out"></div>
+</div>`;
  return '<div class="panel">Tool unavailable.</div>';
 }
 function cureWeight(v,u){return u==='kg'?v*1000:u==='lb'?v*453.59237:v}
@@ -253,7 +278,66 @@ function calcWetBrine(){let w=cureWeight(+$('wetWeight').value,$('wetUnit').valu
 function resetCure(which){let ids=which==='dry'?['dryWeight','dryUnit','dryNitrite','drySalt','drySugar','dryPpm']:['wetWeight','wetUnit','wetNitrite','brineType','brinePct','wetSalt','wetSugar','wetPpm'];ids.forEach(id=>{let e=$(id);if(e)e.selectedIndex=0});let out=$(which+'Out');if(out)out.innerHTML=''}
 function calcCureScale(){let a=+$('scaleFrom').value,b=+$('scaleTo').value,g=+$('ingredientGrams').value;if(a<=0||b<=0||g<0){$('out').innerHTML='<div class="result">Enter valid values.</div>';return}$('out').innerHTML=`<div class="result">Scaled ingredient: ${fmt(g*b/a,2)} g<br>Scaling factor: ${fmt(b/a,3)}×</div>`}
 function calcMeatScale(){let a=+$('scaleFrom').value,b=+$('scaleTo').value;if(a<=0||b<=0){$('out').innerHTML='<div class="result">Enter both meat weights.</div>';return}$('out').innerHTML=`<div class="result">Scaling factor: ${fmt(b/a,3)}×</div>`}
-function logProbe(){let n=$('probeName').value||'Probe',p=$('pitTemp').value,m=$('meatTemp').value;if(p===''&&m===''){$('out').innerHTML='<div class="result">Enter at least one temperature.</div>';return}let d=document.createElement('div');d.className='result';d.textContent=new Date().toLocaleString()+' — '+n+' | Smoker: '+(p||'—')+' °C | Internal: '+(m||'—')+' °C';$('out').appendChild(d)}
+const TP960_SERVICE_UUID='93bb7cab-eb14-c5a9-2354-a24f4df9330f';
+const TP960_NOTIFY_UUID='0000ff01-0000-1000-8000-00805f9b34fb';
+const TP960_WRITE_UUID='0000ff02-0000-1000-8000-00805f9b34fb';
+function tp960FormatTemp(c){if(c===null||c===undefined||!Number.isFinite(c))return '—';const f=Math.round(c*9/5+32);return tp960DisplayUnits==='C'?c+' °C':tp960DisplayUnits==='F'?f+' °F':c+' °C ('+f+' °F)'}
+function setTp960Units(unit){tp960DisplayUnits=unit;localStorage.setItem('smokingTp960Units',unit);renderTp960Readings()}
+function renderTp960Readings(){
+ const host=$('tp960Readings');if(!host)return;
+ host.innerHTML='Probe 1: '+tp960FormatTemp(tp960LastProbeC)+'<br>Probe 2: —<br>Probe 3: —<br>Probe 4: —<br>Ambient: '+tp960FormatTemp(tp960LastAmbientC)+'<br>Battery voltage: '+(tp960LastBatteryMv===null?'—':(tp960LastBatteryMv/1000).toFixed(3)+' V ('+tp960LastBatteryMv+' mV)');
+}
+async function connectTp960(){
+ const status=$('tp960Status');
+ if(!navigator.bluetooth){status.textContent='Bluetooth connection is not available in this browser. Open Smoking Studio in Chrome on Android and try again.';return}
+ try{
+  if(tp960Device&&tp960Device.gatt&&tp960Device.gatt.connected){status.textContent='TP960 is already connected.';return}
+  status.textContent='Choose your TP960 receiver in the Bluetooth device picker…';
+  const device=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'TP96'}],optionalServices:[TP960_SERVICE_UUID]});
+  tp960Device=device;
+  device.addEventListener('gattserverdisconnected',()=>{status.textContent='TP960 disconnected.';tp960NotifyCharacteristic=null;tp960WriteCharacteristic=null});
+  status.textContent='Connecting to '+(device.name||'TP960')+'…';
+  const server=await device.gatt.connect();
+  const service=await server.getPrimaryService(TP960_SERVICE_UUID);
+  tp960NotifyCharacteristic=await service.getCharacteristic(TP960_NOTIFY_UUID);
+  tp960WriteCharacteristic=await service.getCharacteristic(TP960_WRITE_UUID);
+  await tp960NotifyCharacteristic.startNotifications();
+  tp960NotifyCharacteristic.addEventListener('characteristicvaluechanged',handleTp960Notification);
+  status.textContent='Connected. Requesting live TP960 temperature readings…';
+  await tp960WriteCharacteristic.writeValue(new Uint8Array([0x01,0x00]));
+ }catch(error){
+  status.textContent=error&&error.name==='NotFoundError'?'No TP960 selected. Try Connect again and select the receiver.':'Could not connect to TP960: '+(error&&error.message?error.message:'Bluetooth error');
+ }
+}
+function disconnectTp960(){
+ try{if(tp960Device&&tp960Device.gatt&&tp960Device.gatt.connected)tp960Device.gatt.disconnect()}catch(e){}
+ tp960NotifyCharacteristic=null;tp960WriteCharacteristic=null;
+ const status=$('tp960Status');if(status)status.textContent='Disconnected. Ready to connect again.';
+}
+function handleTp960Notification(event){
+ const view=event.target.value;
+ if(view.byteLength!==8||view.getUint8(0)!==0x10||view.getUint8(1)!==0||view.getUint8(3)!==0||view.getUint8(7)!==0){
+  const raw=Array.from({length:view.byteLength},(_,i)=>view.getUint8(i).toString(16).padStart(2,'0')).join(' ').toUpperCase();
+  const rawHost=$('tp960Raw');if(rawHost)rawHost.textContent='Unrecognized TP960 notification: '+raw;return;
+ }
+ tp960LastProbeC=view.getUint8(2)-30;
+ tp960LastBatteryMv=view.getUint8(4)|(view.getUint8(5)<<8);
+ tp960LastAmbientC=view.getUint8(6)-30;
+ renderTp960Readings();
+ const status=$('tp960Status');if(status)status.textContent='Receiving live TP960 temperature data.';
+ const raw=Array.from({length:view.byteLength},(_,i)=>view.getUint8(i).toString(16).padStart(2,'0')).join(' ').toUpperCase();
+ const rawHost=$('tp960Raw');if(rawHost)rawHost.textContent='Live TP960 response: '+raw;
+}
+function logProbe(){
+ let n=$('probeName').value||'Probe',p=$('pitTemp').value,m=$('meatTemp').value;
+ if(p===''&&m===''&&tp960LastProbeC===null){$('out').innerHTML='<div class="result">Enter a smoker temperature or connect TP960 for a live meat reading.</div>';return}
+ const meatC=m!==''?Number(m):tp960LastProbeC;
+ const pitText=p===''?'—':tp960FormatTemp(Number(p));
+ const meatText=meatC===null?'—':tp960FormatTemp(meatC);
+ let d=document.createElement('div');d.className='result';
+ d.textContent=new Date().toLocaleString()+' — '+n+' | Smoker: '+pitText+' | Internal: '+meatText+((m===''&&tp960LastProbeC!==null)?' (TP960 Probe 1)':'');
+ $('out').appendChild(d);
+}
 function litres(v,u){return u==='US'?v*3.785411784:u==='IMP'?v*4.54609:v}
 function fmt(n,d=2){return Number(n).toFixed(d)}
 function calcABV(){let a=+$('og').value,b=+$('fg').value;if(!a||!b||a<=b){$('out').innerHTML='<div class="result">Enter valid OG and FG values (OG must be higher).</div>';return}$('out').innerHTML=`<div class="result">Estimated ABV: ${fmt((a-b)*131.25,2)}%</div>`}

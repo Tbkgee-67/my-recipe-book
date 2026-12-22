@@ -142,8 +142,7 @@ const tools=[
  'MeatStick Bridge Monitor',
  'Equilibrium Cure Calculators',
  'Curing Reference Charts',
- 'Smoking Temperature & Time Guide',
- 'Cook Temperature Log'
+ 'Smoking Temperature & Time Guide'
 ];
 let currentSection="Smoking",currentRecipeId=null;
 let tp960Device=null,tp960NotifyCharacteristic=null,tp960WriteCharacteristic=null;
@@ -270,12 +269,7 @@ function toolMarkup(t,s){
 <h3>5. Your cook notes</h3><label>Food / product</label><select id="guideFood"><option>Beef brisket</option><option>Pork shoulder / butt</option><option>Pork ribs</option><option>Pork loin / tenderloin</option><option>Beef roast</option><option>Chicken pieces</option><option>Whole turkey</option><option>Fresh sausage</option><option>Fish fillets</option></select>
 <label>Notes for this cook</label><textarea id="guideNotes" placeholder="Record cut weight, smoker set temperature, actual chamber temperature, start time, wrap time, internal temperature checks and finish time…"></textarea>
 <p class="small">Reference: Health Canada safe internal cooking temperatures. Smoker settings and cook-time ranges are practical planning estimates, not guaranteed times.</p></div>`;
- if(t==='Cook Temperature Log')return `<div class="panel"><h3>Cook temperature log</h3>
-<p class="small">Enter the smoker/chamber temperature manually. Leave the meat temperature blank to use the live TP960 Probe 1 reading.</p>
-<label>Probe / meat label</label><input id="probeName" placeholder="e.g. Brisket – probe 1">
-<div class="grid2"><div><label>Smoker temperature (°C)</label><input id="pitTemp" type="number" step=".1"></div><div><label>Meat internal temperature (°C) — optional</label><input id="meatTemp" type="number" step=".1" placeholder="Uses live Probe 1 if blank"></div></div>
-<button class="btn" onclick="logProbe()">Add reading to cook log</button><div id="out"></div>
-`;
+
  return '<div class="panel">Tool unavailable.</div>';
 }
 function cureWeight(v,u){return u==='kg'?v*1000:u==='lb'?v*453.59237:v}
@@ -338,72 +332,6 @@ function handleTp960Notification(event){
  const raw=Array.from({length:view.byteLength},(_,i)=>view.getUint8(i).toString(16).padStart(2,'0')).join(' ').toUpperCase();
  const rawHost=$('tp960Raw');if(rawHost)rawHost.textContent='Live TP960 response: '+raw;
 }
-function logProbe(){
- let n=$('probeName').value||'Probe',p=$('pitTemp').value,m=$('meatTemp').value;
- if(p===''&&m===''&&tp960LastProbeC===null){$('out').innerHTML='<div class="result">Enter a smoker temperature or connect TP960 for a live meat reading.</div>';return}
- const meatC=m!==''?Number(m):tp960LastProbeC;
- const pitText=p===''?'—':tp960FormatTemp(Number(p));
- const meatText=meatC===null?'—':tp960FormatTemp(meatC);
- let d=document.createElement('div');d.className='result';
- d.textContent=new Date().toLocaleString()+' — '+n+' | Smoker: '+pitText+' | Internal: '+meatText+((m===''&&tp960LastProbeC!==null)?' (TP960 Probe 1)':'');
- $('out').appendChild(d);
-}
-function litres(v,u){return u==='US'?v*3.785411784:u==='IMP'?v*4.54609:v}
-function fmt(n,d=2){return Number(n).toFixed(d)}
-function calcABV(){let a=+$('og').value,b=+$('fg').value;if(!a||!b||a<=b){$('out').innerHTML='<div class="result">Enter valid OG and FG values (OG must be higher).</div>';return}$('out').innerHTML=`<div class="result">Estimated ABV: ${fmt((a-b)*131.25,2)}%</div>`}
-function calcRaise(){let v=litres(+$('volume').value,$('volumeUnit').value),a=+$('current').value,b=+$('target').value,h=$('raiseType').value==='honey';if(v<=0||b<=a){$('out').innerHTML='<div class="result">Enter a batch volume and a target ABV higher than the current ABV.</div>';return}let grams=v*(b-a)*16.5/(h?.8:1);$('out').innerHTML=`<div class="result">Approx. ${fmt(grams,0)} g ${h?'honey':'sugar'} total (${fmt(grams/1000,2)} kg)</div><p class="small">Volume normalized to ${fmt(v,2)} L for calculation.</p>`}
-function calcSweet(){let v=litres(+$('volume').value,$('volumeUnit').value),g=+$('sweet').value,typ=$('sweetType').value;if(v<=0||g<0){$('out').innerHTML='<div class="result">Enter a valid volume and sweetness increase.</div>';return}let mass=v*g/(typ==='honey'?.8:1);$('out').innerHTML=`<div class="result">Approx. ${fmt(mass,0)} g ${typ==='honey'?'honey':'sugar'} (${fmt(mass/1000,2)} kg)</div>`}
-function calcScale(){let a=litres(+$('original').value,$('originalUnit').value),b=litres(+$('targetVol').value,$('targetVolUnit').value);if(a<=0||b<=0){$('out').innerHTML='<div class="result">Enter both batch volumes.</div>';return}$('out').innerHTML=`<div class="result">Scaling factor: ${fmt(b/a,3)}×<br>New batch: ${fmt(b,2)} L</div>`}
-function calcPriming(){let v=litres(+$('volume').value,$('volumeUnit').value),c=+$('co2').value,t=+$('temp').value;if(v<=0||c<=0){$('out').innerHTML='<div class="result">Enter valid values.</div>';return}let residual=3.0378-.050062*t+.00026555*t*t;let grams=Math.max(0,c-residual)*4*v;$('out').innerHTML=`<div class="result">Approx. ${fmt(grams,1)} g table sugar</div><p class="small">Approximate only. Verify carbonation targets and bottling safety.</p>`}
-function calcHydro(){let g=+$('gravity').value,t=+$('sampleTemp').value,cal=+$('calTemp').value;if(g<1||!Number.isFinite(t)){$('out').innerHTML='<div class="result">Enter a gravity and sample temperature.</div>';return}let corr=1.00130346-.000134722124*t+.00000204052596*t*t-.00000000232820948*t*t*t;let base=1.00130346-.000134722124*cal+.00000204052596*cal*cal-.00000000232820948*cal*cal*cal;let corrected=1+(g-1)*corr/base;$('out').innerHTML=`<div class="result">Corrected gravity: ${fmt(corrected,3)}</div>`}
-function showRecipes(){renderRecipes();show('recipes')}
-function showBackup(){show('backup')}
-function getRecipes(){try{if(!localStorage.getItem('tbkRecipeClear_v1_smoking')){localStorage.removeItem('smokingStudioRecipes');localStorage.setItem('tbkRecipeClear_v1_smoking','1')}let a=JSON.parse(localStorage.getItem('smokingStudioRecipes')||'[]');let changed=false;a=a.map(r=>{if(r&&(!r.ingredients&&!r.directions&&!r.source)&&((r.name||'').length>90||(r.description||'').length>180)){let parsed=parseRecipeText([r.name,r.description].filter(Boolean).join(' '),r.name||'Imported recipe');if(parsed.ingredients||parsed.directions||parsed.source){changed=true;return {...r,name:parsed.name||r.name,description:parsed.description||'',ingredients:parsed.ingredients||'',directions:parsed.directions||'',source:parsed.source||''}}}return r});if(changed)localStorage.setItem('smokingStudioRecipes',JSON.stringify(a));return a}catch{return []}}
-function setRecipes(a){localStorage.setItem('smokingStudioRecipes',JSON.stringify(a))}
-function deleteAllRecipes(){const count=getRecipes().length;if(!count){alert('There are no recipes to delete.');return}if(!confirm('Permanently delete all '+count+' recipes from The Smoking Studio? This cannot be undone.'))return;setRecipes([]);renderRecipes();renderSectionRecipes(currentSection);alert('All Smoking Studio recipes have been deleted.')}
-let currentRecipePhoto='';
-function updatePhotoPreview(){let host=$('photoPreview');if(!host)return;host.innerHTML='';if(currentRecipePhoto){let img=document.createElement('img');img.src=currentRecipePhoto;img.alt='Recipe picture preview';img.style.cssText='display:block;max-width:100%;max-height:220px;border-radius:12px;margin-top:8px';host.appendChild(img);let remove=document.createElement('button');remove.className='btn secondary';remove.type='button';remove.textContent='Remove picture';remove.onclick=()=>{currentRecipePhoto='';$('rPhotoFile').value='';updatePhotoPreview()};host.appendChild(remove)}else host.textContent='No picture selected.'}
-function saveRecipe(){let name=$('rName').value.trim();if(!name){alert('Please enter a recipe name.');return}let a=getRecipes(),r={id:currentRecipeId||Date.now(),name,type:$('rType').value,description:$('rDesc').value,ingredients:$('rIngredients').value,directions:$('rDirections').value,source:$('rSource').value,photo:currentRecipePhoto};let i=a.findIndex(x=>String(x.id)===String(r.id));if(i>=0)a[i]=r;else a.push(r);setRecipes(a);clearRecipeForm();renderRecipes();renderSectionRecipes(currentSection);$('pdfStatus').textContent='Recipe saved successfully.'}
-function clearRecipeForm(){currentRecipeId=null;currentRecipePhoto='';['rName','rDesc','rIngredients','rDirections','rSource'].forEach(id=>$(id).value='');$('rType').value='Smoking';if($('rPhotoFile'))$('rPhotoFile').value='';$('saveRecipeBtn').textContent='Save Recipe';updatePhotoPreview()}
-function recipeCard(r){let d=document.createElement('div');d.className='recipe';let h=document.createElement('h3');h.textContent=r.name;let meta=document.createElement('div');meta.className='small';meta.textContent=r.type||'Other';d.append(h,meta);if(r.photo){let img=document.createElement('img');img.src=r.photo;img.alt='Photo of '+r.name;img.loading='lazy';img.style.cssText='display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin:10px 0';d.appendChild(img)}[['Description',r.description],['Ingredients',r.ingredients],['Directions',r.directions],['Source',r.source]].forEach(([label,value])=>{if(value&&String(value).trim()){let sec=document.createElement('div');sec.className='recipe-section';let sh=document.createElement('h4');sh.textContent=label;let body=document.createElement('div');body.className='recipe-content';body.textContent=value;sec.append(sh,body);d.appendChild(sec)}});let actions=document.createElement('div');actions.className='recipe-actions';let edit=document.createElement('button');edit.className='btn secondary';edit.textContent='Edit';edit.onclick=()=>{if(!$('recipes').classList.contains('active')){renderRecipes();show('recipes')}currentRecipeId=r.id;$('rName').value=r.name;$('rType').value=r.type||'Other';$('rDesc').value=r.description||'';$('rIngredients').value=r.ingredients||'';$('rDirections').value=r.directions||'';$('rSource').value=r.source||'';currentRecipePhoto=r.photo||'';$('rPhotoFile').value='';$('saveRecipeBtn').textContent='Update Recipe';updatePhotoPreview();$('recipes').scrollTo({top:0,behavior:'smooth'});$('rName').focus({preventScroll:true})};let del=document.createElement('button');del.className='btn secondary danger';del.textContent='Delete';del.onclick=()=>{if(confirm('Delete this recipe?')){setRecipes(getRecipes().filter(x=>String(x.id)!==String(r.id)));renderRecipes();renderSectionRecipes(currentSection)}};actions.append(edit,del);d.append(actions);return d}
-function renderRecipes(){let a=getRecipes();$('recipeList').innerHTML='';if(!a.length){$('recipeList').innerHTML='<p class="small">No recipes saved yet.</p>';return}a.forEach(r=>$('recipeList').appendChild(recipeCard(r)))}
-function exportBackup(){try{let blob=new Blob([JSON.stringify({app:'The Smoking Studio',version:1,recipes:getRecipes()},null,2)],{type:'application/json'});let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='the-smoking-studio-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);$('backupStatus').textContent='Backup file created. Check your Downloads folder.'}catch(e){$('backupStatus').textContent='Backup could not be created: '+e.message}}
-async function importBackup(){let f=$('backupFile').files[0];if(!f){$('backupStatus').textContent='Choose a backup file first.';return}try{let j=JSON.parse(await f.text());if(!Array.isArray(j.recipes))throw Error('This file does not contain a Studio recipe backup.');if(confirm('Replace the recipes currently saved on this device with the backup?')){setRecipes(j.recipes);renderRecipes();renderSectionRecipes(currentSection);$('backupStatus').textContent='Backup restored successfully ('+j.recipes.length+' recipes).'}}catch(e){$('backupStatus').textContent='Could not restore: '+e.message}}
-function parseRecipeText(text,filename){
- let clean=String(text||'').replace(/\r/g,'').replace(/[ \t]+/g,' ').replace(/\n{2,}/g,'\n').trim();
- const markers=[
-  {key:'description',re:/(?:^|\s)(?:description|overview)\s*:?\s*/ig},
-  {key:'ingredients',re:/(?:^|\s)(?:ingredients|what you need|bill of materials)\s*:?\s*/ig},
-  {key:'directions',re:/(?:^|\s)(?:directions|instructions|method|procedure|steps)\s*:?\s*/ig},
-  {key:'source',re:/(?:^|\s)(?:source|reference|website)\s*:?\s*/ig}
- ];
- let found=[];
- markers.forEach(m=>{let match;while((match=m.re.exec(clean))!==null){found.push({key:m.key,start:match.index,end:m.re.lastIndex,labelStart:match.index+(match[0].startsWith(' ')?1:0)});if(m.re.lastIndex===match.index)m.re.lastIndex++}});
- found.sort((a,b)=>a.start-b.start);
- // Use the first occurrence of each section heading, in document order.
- let unique=[],seen=new Set();
- found.forEach(x=>{if(!seen.has(x.key)){seen.add(x.key);unique.push(x)}});
- let first=unique.length?unique[0].labelStart:-1;
- let titlePart=(first>=0?clean.slice(0,first):clean).trim();
- let name=(titlePart.split(/\n/)[0]||filename.replace(/\.[^.]+$/,'')).trim();
- // Strip common app-export metadata from the title/description boundary.
- name=name.replace(/\s+(?:My Recipe Book|Brewing)\s*[·|•].*$/i,'').trim()||filename.replace(/\.[^.]+$/,'');
- let result={name,description:'',ingredients:'',directions:'',source:''};
- if(unique.length){
-   unique.forEach((m,i)=>{
-     let next=unique[i+1];
-     let value=clean.slice(m.end,next?next.start:clean.length).trim();
-     // Remove common export labels that are not recipe prose.
-     value=value.replace(/^(?:My Recipe Book\s*[·|•]\s*Brewing\s*)/i,'').trim();
-     if(!result[m.key]) result[m.key]=value;
-     else result[m.key]+='\n'+value;
-   });
-   // If the text before the first section heading contains meaningful prose,
-   // use it as the description only when no explicit description was found.
-   if(!result.description&&titlePart.length>name.length) result.description=titlePart.slice(name.length).trim();
- }else{
-   result.description=clean.slice(name.length).trim();
- }
  return result;
 }
 $('rPhotoFile').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Please choose an image file.');e.target.value='';return}try{const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('Could not read image'));reader.readAsDataURL(file)});const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(Error('Could not open image'));image.src=data});const max=1200,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);currentRecipePhoto=canvas.toDataURL('image/jpeg',0.82);updatePhotoPreview()}catch(err){alert('Could not add this picture: '+err.message)}});

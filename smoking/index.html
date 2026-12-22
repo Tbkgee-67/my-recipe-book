@@ -172,7 +172,7 @@ function getOrderedSmokingTools(){try{let saved=JSON.parse(localStorage.getItem(
 function moveSmokingTool(index,delta){let a=getOrderedSmokingTools(),to=index+delta;if(to<0||to>=a.length)return;[a[index],a[to]]=[a[to],a[index]];localStorage.setItem('smokingStudioToolOrder',JSON.stringify(a));showTools(false)}
 function showTools(addHistory=true){let host=$('toolsGroups');host.innerHTML='';let list=document.createElement('div');list.className='tool-list';let ordered=getOrderedSmokingTools();ordered.forEach((t,i)=>{let row=document.createElement('div');row.className='tool-row';let b=document.createElement('button');b.className='tool';b.textContent=t;b.onclick=()=>openTool(t,'Smoking');let up=document.createElement('button');up.className='tool-move';up.type='button';up.textContent='↑';up.title='Move '+t+' up';up.disabled=i===0;up.onclick=()=>moveSmokingTool(i,-1);let down=document.createElement('button');down.className='tool-move';down.type='button';down.textContent='↓';down.title='Move '+t+' down';down.disabled=i===ordered.length-1;down.onclick=()=>moveSmokingTool(i,1);row.append(b,up,down);list.appendChild(row)});host.appendChild(list);if(addHistory)show('tools')}
 function backToSection(){show('tools')}
-function openTool(t,category=currentSection){currentSection=category;$('toolTitle').textContent=t;$('toolBody').innerHTML=toolMarkup(t,category);show('toolPage')}
+function openTool(t,category=currentSection){currentSection=category;$('toolTitle').textContent=t;$('toolBody').innerHTML=toolMarkup(t,category);if(t==='MeatStick Bridge Monitor')renderMeatStickSlots();show('toolPage')}
 function unitOptions(){return '<option value="L">Litres (L)</option><option value="US">US gallons (US gal)</option><option value="IMP">Imperial gallons (Imp gal)</option>'}
 function volumeField(label,id='volume'){return `<label>${label}</label><div class="grid2"><input id="${id}" type="number" min="0" step="any" placeholder="Enter volume"><select id="${id}Unit">${unitOptions()}</select></div>`}
 function curingReferenceMarkup(){
@@ -212,7 +212,6 @@ function meatStickMarkup(){return `<div class="meatstick-shell">
 function toolMarkup(t,s){
  if(t==='TP960 Probe Monitor')return tp960Markup();
  if(t==='MeatStick Bridge Monitor')return meatStickMarkup();
- if(t==='MeatStick Bridge Monitor'){setTimeout(renderMeatStickSlots,0);}
  if(t==='Curing Reference Charts')return curingReferenceMarkup();
  if(t==='Equilibrium Cure Calculators')return `<div class="panel"><p class="small">Choose the dry-cure or wet-cure calculator below. Both are grouped on this page.</p></div>
 <section class="panel cure-panel"><h3>EQ Dry Cure Calculator</h3><p>Calculate curing salt, additional salt and sugar for an equilibrium dry cure. Use values from a tested recipe and the exact curing-salt label.</p>

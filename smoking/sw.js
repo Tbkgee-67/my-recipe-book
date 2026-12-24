@@ -1,5 +1,5 @@
 // smoking-studio-cache-v10-20261222 — remove the cook temperature log tool.
-const CACHE_NAME = "smoking-studio-cache-v9-20261222";
+const CACHE_NAME = "smoking-studio-cache-v10-20261224-fruit-sugar";
 self.addEventListener("install", () => {
   // The app's Update Now notice controls when the waiting worker activates.
 });

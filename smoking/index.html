@@ -142,7 +142,8 @@ const tools=[
  'MeatStick Bridge Monitor',
  'Equilibrium Cure Calculators',
  'Curing Reference Charts',
- 'Smoking Temperature & Time Guide'
+ 'Smoking Temperature & Time Guide',
+ 'Fruit Sugar Lookup'
 ];
 let currentSection="Smoking",currentRecipeId=null;
 let tp960Device=null,tp960NotifyCharacteristic=null,tp960WriteCharacteristic=null;
@@ -172,6 +173,13 @@ function moveSmokingTool(index,delta){let a=getOrderedSmokingTools(),to=index+de
 function showTools(addHistory=true){let host=$('toolsGroups');host.innerHTML='';let list=document.createElement('div');list.className='tool-list';let ordered=getOrderedSmokingTools();ordered.forEach((t,i)=>{let row=document.createElement('div');row.className='tool-row';let b=document.createElement('button');b.className='tool';b.textContent=t;b.onclick=()=>openTool(t,'Smoking');let up=document.createElement('button');up.className='tool-move';up.type='button';up.textContent='↑';up.title='Move '+t+' up';up.disabled=i===0;up.onclick=()=>moveSmokingTool(i,-1);let down=document.createElement('button');down.className='tool-move';down.type='button';down.textContent='↓';down.title='Move '+t+' down';down.disabled=i===ordered.length-1;down.onclick=()=>moveSmokingTool(i,1);row.append(b,up,down);list.appendChild(row)});host.appendChild(list);if(addHistory)show('tools')}
 function backToSection(){show('tools')}
 function openTool(t,category=currentSection){currentSection=category;$('toolTitle').textContent=t;$('toolBody').innerHTML=toolMarkup(t,category);if(t==='MeatStick Bridge Monitor')renderMeatStickSlots();show('toolPage')}
+
+const fruitNutrition={
+"apple":{sugar:10.4,carbs:13.8,fibre:2.4,calories:52},"banana":{sugar:12.2,carbs:22.8,fibre:2.6,calories:89},"blueberries":{sugar:9.96,carbs:14.5,fibre:2.4,calories:57},"cantaloupe":{sugar:7.9,carbs:8.2,fibre:0.9,calories:34},"cherries":{sugar:12.8,carbs:16.0,fibre:2.1,calories:63},"grapes":{sugar:15.5,carbs:18.1,fibre:0.9,calories:69},"grapefruit":{sugar:6.9,carbs:8.4,fibre:1.1,calories:42},"kiwi":{sugar:9.0,carbs:14.7,fibre:3.0,calories:61},"mango":{sugar:13.7,carbs:15.0,fibre:1.6,calories:60},"orange":{sugar:9.4,carbs:11.8,fibre:2.4,calories:47},"peach":{sugar:8.4,carbs:9.5,fibre:1.5,calories:39},"pear":{sugar:9.8,carbs:15.2,fibre:3.1,calories:57},"pineapple":{sugar:9.9,carbs:13.1,fibre:1.4,calories:50},"raspberries":{sugar:4.4,carbs:11.9,fibre:6.5,calories:52},"strawberries":{sugar:4.9,carbs:7.7,fibre:2.0,calories:32},"watermelon":{sugar:6.2,carbs:7.6,fibre:0.4,calories:30}
+};
+function fruitSugarMarkup(){return '<div class="panel"><p>Look up naturally occurring sugar in common fresh fruit. Choose a fruit and enter the edible serving size.</p><label for="fruitName">Fruit</label><input id="fruitName" list="fruitChoices" value="Banana" placeholder="Type a fruit name"><datalist id="fruitChoices"><option value="apple"><option value="banana"><option value="blueberries"><option value="cantaloupe"><option value="cherries"><option value="grapes"><option value="grapefruit"><option value="kiwi"><option value="mango"><option value="orange"><option value="peach"><option value="pear"><option value="pineapple"><option value="raspberries"><option value="strawberries"><option value="watermelon"></datalist><label for="fruitGrams">Edible serving size (grams)</label><input id="fruitGrams" type="number" min="1" step="1" value="100"><button class="btn primary" type="button" onclick="lookupFruitSugar()">Look up nutrition</button><div id="fruitSugarResult" class="result" aria-live="polite">Choose a fruit and serving size.</div><p class="small muted">Approximate values for raw edible fruit per 100 g, scaled to your serving. Dried, canned, sweetened and cooked fruit can differ.</p></div>'}
+function lookupFruitSugar(){const name=(document.getElementById('fruitName')?.value||'').trim().toLowerCase(),grams=Number(document.getElementById('fruitGrams')?.value),result=document.getElementById('fruitSugarResult');if(!result)return;const item=fruitNutrition[name];if(!item){result.textContent='Fruit not found. Choose one of the listed fruits.';return}if(!Number.isFinite(grams)||grams<=0){result.textContent='Enter a serving size greater than 0 grams.';return}const f=grams/100,fmt=n=>(n*f).toFixed(1),title=name.charAt(0).toUpperCase()+name.slice(1);result.innerHTML='<strong>'+title+' — '+grams+' g serving</strong><div class="grid2"><div><b>'+fmt(item.sugar)+' g</b><br><span class="small">Total sugars</span></div><div><b>'+fmt(item.carbs)+' g</b><br><span class="small">Carbohydrates</span></div><div><b>'+fmt(item.fibre)+' g</b><br><span class="small">Fibre</span></div><div><b>'+Math.round(item.calories*f)+' kcal</b><br><span class="small">Calories</span></div></div>'}
+
 function unitOptions(){return '<option value="L">Litres (L)</option><option value="US">US gallons (US gal)</option><option value="IMP">Imperial gallons (Imp gal)</option>'}
 function volumeField(label,id='volume'){return `<label>${label}</label><div class="grid2"><input id="${id}" type="number" min="0" step="any" placeholder="Enter volume"><select id="${id}Unit">${unitOptions()}</select></div>`}
 function curingReferenceMarkup(){
@@ -210,6 +218,7 @@ function meatStickMarkup(){return `<div class="meatstick-shell">
 <div class="meatstick-foot">Your selection is saved on this device. Enable additional slots whenever you add more probes. Live readings will be enabled after a supported BR630 data interface is available.</div>
 </div>`;}
 function toolMarkup(t,s){
+ if(t==='Fruit Sugar Lookup')return fruitSugarMarkup();
  if(t==='TP960 Probe Monitor')return tp960Markup();
  if(t==='MeatStick Bridge Monitor')return meatStickMarkup();
  if(t==='Curing Reference Charts')return curingReferenceMarkup();

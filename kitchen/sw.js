@@ -1,5 +1,4 @@
-// kitchen-studio-cache-v2-20261220 — offline cache and controlled app updates.
-const CACHE_NAME = "kitchen-studio-cache-v17-20261224-live-sync";
+// kitchen-studio-cache-v18-20261224-chronometer"kitchen-studio-cache-v17-20261224-live-sync";
 self.addEventListener("install", () => {
   // The app's Update Now notice controls when the waiting worker activates.
 });
